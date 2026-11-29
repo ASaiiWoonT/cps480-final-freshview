@@ -7,7 +7,6 @@ recognition_candidates:
   - orange
   - broccoli
   - carrot
-# Day 2: banana selected for initial dataset work; label/group review still required.
-# No trained condition model is available yet.
+# The Day 5–6 classifier was trained on single-banana photos.
 supported_produce:
   - banana

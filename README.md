@@ -26,7 +26,7 @@ python scripts/inspect_multiview.py
 python scripts/check_detection_samples.py --device auto
 ```
 
-See [the Day 2 workflow](docs/day2_workflow.md), [findings and decisions](docs/day2_report.md), and [dataset sources/licenses](docs/dataset_sources.md). Images remain unsplit: repeated captures, multi-object scenes, label proxies and detection failures must inform Day 3 curation. TR-6 is currently a demonstration candidate, not an independent-item multiview benchmark.
+See [the Day 2 workflow](docs/day2_workflow.md), [findings and decisions](docs/day2_report.md), and [dataset sources/licenses](docs/dataset_sources.md). Day 3 used these findings to prepare a grouped split for Mendeley and separate multiview demonstrations for TR-6.
 
 ## Day 4 detection and segmentation
 
@@ -34,9 +34,13 @@ See the [Day 4 guide](docs/day4.md) for the one-photo command, teammate API, and
 
 ## Application status
 
-This is an environment and interface starter, not a trained freshness system. The app accepts 1–3 JPEG/PNG views of the same item and previews them. YOLO11 Nano Segmentation and ConvNeXt V2 Atto have separate verification scripts. The new two-class condition head requires training before its output can be used.
+The Streamlit app previews 1–3 JPEG/PNG views of the same item. The single-photo Python interface now runs the detector and a trained banana condition classifier. Team Member 2 can connect it to the app using the [interface contract](docs/interface_contract.md).
 
-Banana is the selected initial produce type. Labels are `apparently_fresh` (0) and `visible_spoilage` (1); dataset mappings remain provisional until curation. Visual condition is not a food-safety or shelf-life determination.
+The model predicts the labels `apparently_fresh` (0) and `visible_spoilage` (1). These describe visible appearance only. Food safety and shelf life are outside the project scope.
+
+## Days 5–6 banana classifier
+
+On the two validation capture sessions the classifier got 36/36 labels correct. The complete pipeline returned 27 predictions, all correct, and declined nine spoiled examples. Image resolution alone predicted 35/36 labels. Use the [training, evaluation and checkpoint guide](docs/day5_day6.md) to reproduce these checks or load the model on another computer.
 
 ## Start on this laptop
 
@@ -112,17 +116,17 @@ Inspect annotated output in `results/smoke/yolo*`. The confidence threshold of 0
 | --- | --- |
 | `app/` | Streamlit upload/preview skeleton, for Team Member 2 |
 | `src/` | Image handling, shared configuration, runtime helpers, pipeline interface and future module placeholders |
-| `scripts/` | Environment/model checks and placeholders for later dataset/training work |
+| `scripts/` | Environment checks, dataset preparation, training and validation |
 | `configs/` | Class mapping and provisional experiment settings |
 | `data/raw/`, `data/processed/` | Local datasets, excluded from Git |
 | `data/manifests/` | Trackable dataset metadata and split records |
 | `models/` | Downloaded/trained weights, excluded from Git |
 | `results/` | Evaluation outputs; temporary smoke results excluded |
-| `tests/` | Offline image handling, placeholder contract and app startup checks |
+| `tests/` | Offline image handling, dataset, detector, classifier handoff and app startup checks |
 | `docs/` | Interface agreement, dataset worksheet and verification record |
 | `notebooks/`, `paper/` | Exploration and paper materials |
 
-`src.pipeline.analyze_image` returns `not_ready` with no fabricated predictions. The proposed eventual interface is documented in `docs/interface_contract.md`. Training, segmentation extraction, fusion and uncertainty logic are later-day work; their placeholders explicitly say so. Uncertainty thresholds remain unset until validation.
+`src.pipeline.analyze_image` accepts reusable detector and classifier instances. Without both models it returns `not_ready`. Multiview fusion and uncertainty thresholds are Team Member 2's integration tasks.
 
 ## GitHub collaboration
 

@@ -1,31 +1,34 @@
-# Proposed FreshView interface
+# FreshView single-photo interface
 
-The complete condition assessment is pending classifier integration. The implemented [Day 4 extraction stage](day4.md) accepts PIL RGB and returns the aligned mask and crop with stage status `segmented`.
+Load the two models once and reuse them across views. The [Day 5–6 guide](day5_day6.md) explains how to obtain the trained checkpoint. The upload reader accepts JPEG or PNG, applies EXIF orientation and returns a PIL RGB image.
 
-## Single-image pipeline
+```python
+from src.classifier import ConditionClassifier
+from src.identification import ProduceDetector
+from src.images import read_image
+from src.pipeline import analyze_image
 
-`src.pipeline.analyze_image(image)` accepts a loaded `PIL.Image.Image` in RGB mode, containing one physical produce item. Uploaded files are decoded and oriented by `src.images.read_image` before use.
+detector = ProduceDetector(device="auto")
+classifier = ConditionClassifier(device="auto")
 
-The result has these keys:
+def assess_upload(upload):
+    image = read_image(upload)
+    return analyze_image(image, detector=detector, classifier=classifier)
+```
 
-| Key | Eventual success value |
+`device="cpu"` also works. The upload reader raises `ValueError` for a rejected upload. Handle model-loading errors at app startup, including a missing checkpoint. Callers can use `analyze_image(image)` without the models to get the preview state.
+
+| Key | Value |
 | --- | --- |
-| `status` | `success` |
-| `produce_type` | Supported produce label, initially banana if data supports it |
-| `detection_confidence` | Float from 0 to 1 |
-| `segmented_image` | PIL RGB image; preserve condition-relevant discoloration |
-| `condition_probabilities` | Mapping with `apparently_fresh` and `visible_spoilage`, summing to 1 |
-| `processing_time_ms` | Nonnegative measured time |
-| `error` | `None` on success, explanatory string otherwise |
+| `status` | `success` when the detector accepts a single banana and the classifier produces scores |
+| `produce_type`, `detection_confidence` | Detected produce class and detector score when available |
+| `mask`, `crop_box`, `segmented_image` | Full-input-size PIL L mask, PIL crop bounds, and masked RGB crop when extraction succeeds |
+| `condition_probabilities` | On success, a dictionary keyed by `apparently_fresh` and `visible_spoilage`, in that order. Values sum to 1 within floating-point precision. |
+| `processing_time_ms` | Elapsed time for a model-backed call |
+| `error` | Explanation for an unsuccessful call, otherwise `None` |
 
-Error statuses planned: `no_produce_detected`, `unsupported_produce`, `multiple_objects`, `segmentation_failed`, `invalid_image`, and `not_ready`. Unavailable fields are `None`; never substitute fabricated predictions. Keep original images available for evaluation of segmentation effects.
+For a valid view the classifier receives the original RGB photo after a single supported detection. The crop is available for display. For direct evaluation on an already identified banana, `classifier.predict(image)` returns the same two probability keys without running detection.
 
-## Later modules
+`no_produce_detected`, `unsupported_produce`, `multiple_objects` and `segmentation_failed` return a reason and `None` for condition probabilities. Invalid image input yields `invalid_image`. A valid input with missing model instances yields `not_ready`.
 
-- Identification: RGB image → category, score and selected object.
-- Segmentation: RGB image and selected object → aligned mask and extracted RGB crop.
-- Classifier: transformed crop → probabilities in the order defined in `configs/classes.yaml`.
-- Multiview: 1–3 predictions for the same physical item → mean probabilities and view statistics.
-- Uncertainty: fused probabilities and view disagreement → decision or abstention reason.
-
-Do not silently discard failed views or combine different produce types. Agree on handling these cases before integration. Select uncertainty thresholds using validation data, not the held-out test set. The Day 1 app only previews uploads.
+For 1–3 photos of the same item, keep each view's status with its result. Show any failed view to the user and request another photo as appropriate. Team Member 2 owns the policy for fusion and disagreement. The trained scores have not been calibrated as uncertainty thresholds.

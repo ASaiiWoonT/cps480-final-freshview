@@ -1,0 +1,22 @@
+{
+  "selected": {
+    "variant": "last_stage",
+    "epoch": 10,
+    "train_loss": 0.00011049509852765445,
+    "train_accuracy": 1.0,
+    "validation_accuracy": 1.0,
+    "validation_macro_f1": 1.0,
+    "validation_loss": 9.160294212051667e-05
+  },
+  "seed": 42,
+  "device": "cuda",
+  "train_images": 129,
+  "validation_images": 36,
+  "manifest_sha256": "8dd3b5550257c4114b000c9f890d43fd50acd453eac9e798e48767b5e1ac30dd",
+  "checkpoint_sha256": "acf86db1a2eb2bf214066485e0293b1448ee67de84632bf70898005aad2a5a90",
+  "settings": {
+    "batch_size": 16,
+    "epochs": 10,
+    "learning_rate": 0.0001
+  }
+}

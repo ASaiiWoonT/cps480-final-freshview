@@ -15,7 +15,7 @@ else:
     message = result["error"]
 ```
 
-The full assessment entry point in src/pipeline.py still returns its Day 1 placeholder until classifier integration. Use the stage status to decide whether to display a crop. Recognition confidence describes the detected produce class. Condition probabilities are unavailable at this stage.
+Use the stage status to decide whether to display a crop. Recognition confidence describes the detected produce class. For condition probabilities, use the [single-photo pipeline added on Day 6](interface_contract.md).
 
 The stage runs YOLO11 Nano Segmentation once per image at input size 640 with the configured confidence threshold (currently 0.25). It counts configured produce candidates, retains the selected instance's original mask index, and accepts a single supported detection (currently banana). Status values include invalid_image, no_produce_detected, multiple_objects, unsupported_produce and segmentation_failed. A detection miss means the model could not identify a candidate in that view. Model-loading and runtime exceptions propagate to the caller. For a successful extraction, crop_box uses PIL coordinates (left, top, exclusive right, exclusive bottom). Foreground pixels come directly from the input. Background pixels in the crop are gray (128 in each channel).
 

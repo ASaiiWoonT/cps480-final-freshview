@@ -1,0 +1,160 @@
+{
+  "split": "validation",
+  "labels": [
+    "apparently_fresh",
+    "visible_spoilage"
+  ],
+  "checkpoint_sha256": "acf86db1a2eb2bf214066485e0293b1448ee67de84632bf70898005aad2a5a90",
+  "manifest_sha256": "8dd3b5550257c4114b000c9f890d43fd50acd453eac9e798e48767b5e1ac30dd",
+  "original_all": {
+    "n": 36,
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "recall_by_class": [
+      1.0,
+      1.0
+    ],
+    "confusion_matrix": [
+      [
+        9,
+        0
+      ],
+      [
+        0,
+        27
+      ]
+    ]
+  },
+  "original_paired": {
+    "n": 27,
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "recall_by_class": [
+      1.0,
+      1.0
+    ],
+    "confusion_matrix": [
+      [
+        9,
+        0
+      ],
+      [
+        0,
+        18
+      ]
+    ]
+  },
+  "crop_paired": {
+    "n": 27,
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "recall_by_class": [
+      1.0,
+      1.0
+    ],
+    "confusion_matrix": [
+      [
+        9,
+        0
+      ],
+      [
+        0,
+        18
+      ]
+    ]
+  },
+  "resolution_only": {
+    "n": 36,
+    "accuracy": 0.9722222222222222,
+    "macro_f1": 0.9642502482621649,
+    "recall_by_class": [
+      1.0,
+      0.9629629629629629
+    ],
+    "confusion_matrix": [
+      [
+        9,
+        0
+      ],
+      [
+        1,
+        26
+      ]
+    ]
+  },
+  "darker": {
+    "n": 36,
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "recall_by_class": [
+      1.0,
+      1.0
+    ],
+    "confusion_matrix": [
+      [
+        9,
+        0
+      ],
+      [
+        0,
+        27
+      ]
+    ]
+  },
+  "brighter": {
+    "n": 36,
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "recall_by_class": [
+      1.0,
+      1.0
+    ],
+    "confusion_matrix": [
+      [
+        9,
+        0
+      ],
+      [
+        0,
+        27
+      ]
+    ]
+  },
+  "cool_background_paired": {
+    "n": 27,
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "recall_by_class": [
+      1.0,
+      1.0
+    ],
+    "confusion_matrix": [
+      [
+        9,
+        0
+      ],
+      [
+        0,
+        18
+      ]
+    ]
+  },
+  "classifier_time_ms": {
+    "device": "cuda",
+    "n": 36,
+    "median": 37.1795,
+    "p95": 54.548500000000004
+  },
+  "detector_outcomes": {
+    "apparently_fresh": {
+      "segmented": 9
+    },
+    "visible_spoilage": {
+      "no_produce_detected": 8,
+      "segmented": 18,
+      "multiple_objects": 1
+    }
+  },
+  "correct_original_after_detection": 27,
+  "validation_total": 36
+}

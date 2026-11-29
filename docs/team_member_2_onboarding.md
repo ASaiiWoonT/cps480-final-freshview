@@ -110,7 +110,7 @@ python -m streamlit run app/streamlit_app.py
 
 Expected results: `Environment passed.`, all current tests passing, and a FreshView page at http://localhost:8501. CPU-only operation is expected; do not add `--require-cuda` unless you deliberately installed and want to verify CUDA.
 
-Upload one to three JPEG/PNG photos to check previews. The assessment button is intentionally disabled while the condition model is untrained. Stop the server with Ctrl+C.
+Upload one to three JPEG/PNG photos to check previews. The assessment button is disabled in the preview app. To connect the trained model on your branch, follow the [Day 5–6 checkpoint handoff](day5_day6.md#use-the-saved-model). Stop the server with Ctrl+C.
 
 For the full Day 1 model check, run separately:
 
@@ -128,15 +128,15 @@ These download the public pretrained models if needed. YOLO uses a blank image b
 | Uploads, previews and eventual results UI | `app/streamlit_app.py`, `src/images.py` | Working preview and image validation |
 | Combine 1–3 views of the same item | `src/multiview.py` | Placeholder |
 | Disagreement and abstention | `src/uncertainty.py` | Placeholder; thresholds not selected |
-| Vision integration boundary | `src/pipeline.py`, `docs/interface_contract.md` | Stub returns `not_ready`, with no predictions |
-| App/fusion/uncertainty tests | `tests/` | Five baseline tests; extend as features are implemented |
-| Dataset grouping research | `docs/dataset_sources.md`, `data/manifests/` | Worksheet and empty manifest directory |
+| Vision integration boundary | `src/pipeline.py`, `docs/interface_contract.md` | Single-photo detector and trained banana classifier |
+| App/fusion/uncertainty tests | `tests/` | Existing preview and single-photo handoff checks |
+| Dataset grouping research | `docs/dataset_sources.md`, `data/manifests/` | Grouped classifier split and 19 three-view demonstration sets |
 
 Team Member 1 owns dataset preparation, identification, segmentation and condition-model training. Coordinate changes to `src/pipeline.py`, `src/images.py`, `configs/`, and shared dependencies with each other.
 
-Read [the interface contract](interface_contract.md) before connecting modules. Class order is `apparently_fresh` (0), `visible_spoilage` (1). Banana is provisional. Do not present test vectors or the untrained classifier as real assessments. Synthetic probability vectors are appropriate in isolated fusion tests, clearly labeled as test data.
+Read [the interface contract](interface_contract.md) before connecting modules. The supported produce type is banana. Class order is `apparently_fresh` (0), `visible_spoilage` (1). Use synthetic probability vectors in isolated fusion tests. Use the trained checkpoint for photo predictions.
 
-Day 2 for you is checking whether public datasets have genuine views of the same physical item and suitable condition labels. Start with the [Day 2 findings](day2_report.md) and [reproduction workflow](day2_workflow.md): TR-6 now has a capture-session audit, but independent specimen IDs are not verified. Do not construct multiview groups from unrelated images or treat different days as independent fruits. Model training and final integration are later-day tasks.
+The [Day 3 guide](day3.md) identifies 19 TR-6 demonstration sets. They are suitable for exercising the app, with independent specimen identities still unverified.
 
 ## 7. Share changes and stay in sync
 
