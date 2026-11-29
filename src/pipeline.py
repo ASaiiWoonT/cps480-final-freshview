@@ -4,6 +4,32 @@ from time import perf_counter
 from PIL import Image
 
 
+class ModelLoadError(RuntimeError):
+    """A required model could not be opened for assessment."""
+
+
+def load_models(device="auto"):
+    """Load the classifier and detector once, returning (detector, classifier)."""
+    from src.classifier import ConditionClassifier
+    from src.identification import ProduceDetector
+
+    try:
+        classifier = ConditionClassifier(device=device)
+    except Exception as error:
+        raise ModelLoadError(
+            "Could not load the banana classifier. Check models/banana_condition.pt "
+            "against the Day 6 checkpoint and retry."
+        ) from error
+    try:
+        detector = ProduceDetector(device=device)
+    except Exception as error:
+        raise ModelLoadError(
+            "Could not load the produce detector. Run python scripts/test_yolo.py "
+            "--device cpu from the project folder and retry."
+        ) from error
+    return detector, classifier
+
+
 def analyze_image(image, *, detector=None, classifier=None):
     """Reuse a loaded detector and classifier for each view of the same item."""
     start = perf_counter()

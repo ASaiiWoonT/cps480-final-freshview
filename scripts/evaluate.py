@@ -13,12 +13,11 @@ from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, recall_s
 from sklearn.tree import DecisionTreeClassifier
 
 from scripts.train import MANIFEST, REPORT, split_rows
-from src.classifier import ConditionClassifier, DEFAULT_CHECKPOINT
+from src.classifier import DEFAULT_CHECKPOINT
 from src.config import ROOT
 from src.dataset_inspection import file_sha256, write_csv
-from src.identification import ProduceDetector
 from src.images import read_image
-from src.pipeline import analyze_image
+from src.pipeline import analyze_image, load_models
 
 
 def metrics(rows, prediction):
@@ -82,8 +81,7 @@ def main():
     parser.add_argument("--device", choices=["auto", "cuda", "cpu"], default="auto")
     parser.add_argument("--image", type=Path, help="Assess one JPEG/PNG instead of evaluating the validation split")
     args = parser.parse_args()
-    classifier = ConditionClassifier(device=args.device)
-    detector = ProduceDetector(args.device)
+    detector, classifier = load_models(args.device)
     if args.image is not None:
         try:
             with args.image.open("rb") as handle:

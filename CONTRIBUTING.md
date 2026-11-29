@@ -8,9 +8,9 @@ Start with [Team Member 2 onboarding](docs/team_member_2_onboarding.md) if you h
 | --- | --- |
 | `main` | Shared, reviewed working version |
 | `feature/data-model` | Team Member 1: datasets, identification, segmentation, condition classifier |
-| `feature/multiview-app` | Team Member 2: multiview, uncertainty, Streamlit |
+| `feature/multiview` | Team Member 2: multiview, uncertainty, Streamlit |
 
-These are the initial working branches, not already-provisioned accounts or enforced permissions. Create your branch locally from up-to-date `main`. For later separate tasks, use descriptive branch names such as `feature/view-disagreement`.
+Both feature branches exist on the shared remote. After cloning, use `git switch feature/multiview` or `git switch feature/data-model` to work on the corresponding branch. For later separate tasks, use descriptive branch names such as `feature/view-disagreement`.
 
 Discuss shared changes to `src/pipeline.py`, `src/images.py`, `configs/`, and requirements before both people edit them. Keep class order and error handling consistent with [the interface contract](docs/interface_contract.md).
 
@@ -21,11 +21,11 @@ Run `git status`. Commit your intentional changes before switching or merging; d
 For Team Member 2, with a clean working folder:
 
 ```bash
-git switch feature/multiview-app
+git switch feature/multiview
 git fetch origin
 ```
 
-If `origin/feature/multiview-app` already exists (check with `git branch -r`), first incorporate it using `git merge --no-edit origin/feature/multiview-app`. Then bring in the latest shared work:
+If `origin/feature/multiview` already exists (check with `git branch -r`), first incorporate it using `git merge --no-edit origin/feature/multiview`. Then bring in the latest shared work:
 
 ```bash
 git merge --no-edit origin/main
@@ -51,7 +51,7 @@ Then replace the example commit message with a description of your actual work:
 
 ```bash
 git commit -m "Document multiview dataset feasibility"
-git push -u origin feature/multiview-app
+git push -u origin feature/multiview
 ```
 
 Subsequent pushes from that branch can use `git push`. Team Member 1 substitutes their branch name.

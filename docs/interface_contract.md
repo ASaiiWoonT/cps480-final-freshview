@@ -3,20 +3,17 @@
 Load the two models once and reuse them across views. The [Day 5–6 guide](day5_day6.md) explains how to obtain the trained checkpoint. The upload reader accepts JPEG or PNG, applies EXIF orientation and returns a PIL RGB image.
 
 ```python
-from src.classifier import ConditionClassifier
-from src.identification import ProduceDetector
 from src.images import read_image
-from src.pipeline import analyze_image
+from src.pipeline import analyze_image, load_models
 
-detector = ProduceDetector(device="auto")
-classifier = ConditionClassifier(device="auto")
+detector, classifier = load_models(device="auto")
 
 def assess_upload(upload):
     image = read_image(upload)
     return analyze_image(image, detector=detector, classifier=classifier)
 ```
 
-`device="cpu"` also works. The upload reader raises `ValueError` for a rejected upload. Handle model-loading errors at app startup, including a missing checkpoint. Callers can use `analyze_image(image)` without the models to get the preview state.
+`device="cpu"` also works. The upload reader raises `ValueError` for a rejected upload. The loader raises `ModelLoadError` with a component-specific recovery message. The Streamlit app loads once per session, keeps previews available when a model is missing, and offers a retry. Callers can use `analyze_image(image)` without the models to get the preview state.
 
 | Key | Value |
 | --- | --- |

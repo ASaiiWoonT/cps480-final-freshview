@@ -34,7 +34,9 @@ See the [Day 4 guide](docs/day4.md) for the one-photo command, teammate API, and
 
 ## Application status
 
-The Streamlit app previews 1–3 JPEG/PNG views of the same item. The single-photo Python interface now runs the detector and a trained banana condition classifier. Team Member 2 can connect it to the app using the [interface contract](docs/interface_contract.md).
+Upload 1–3 JPEG or PNG photos of the same banana and click **Assess visible condition**. Each accepted view shows its crop, condition scores and processing time. A declined view shows a reason and a prompt for another photo. **New assessment** clears all views and results.
+
+For assessment on another computer, first copy the trained checkpoint as described in the [model handoff](docs/day5_day6.md#use-the-saved-model). The [Day 7 guide](docs/day7.md) covers the integration tests and the handoff to the multiview branch.
 
 The model predicts the labels `apparently_fresh` (0) and `visible_spoilage` (1). These describe visible appearance only. Food safety and shelf life are outside the project scope.
 
@@ -114,7 +116,7 @@ Inspect annotated output in `results/smoke/yolo*`. The confidence threshold of 0
 
 | Path | Purpose |
 | --- | --- |
-| `app/` | Streamlit upload/preview skeleton, for Team Member 2 |
+| `app/` | Streamlit uploads, previews and per-view assessments |
 | `src/` | Image handling, shared configuration, runtime helpers, pipeline interface and future module placeholders |
 | `scripts/` | Environment checks, dataset preparation, training and validation |
 | `configs/` | Class mapping and provisional experiment settings |
@@ -126,7 +128,7 @@ Inspect annotated output in `results/smoke/yolo*`. The confidence threshold of 0
 | `docs/` | Interface agreement, dataset worksheet and verification record |
 | `notebooks/`, `paper/` | Exploration and paper materials |
 
-`src.pipeline.analyze_image` accepts reusable detector and classifier instances. Without both models it returns `not_ready`. Multiview fusion and uncertainty thresholds are Team Member 2's integration tasks.
+The app loads both models once per session with `src.pipeline.load_models` and calls `analyze_image` for each view. The [interface contract](docs/interface_contract.md) describes the return values. Multiview fusion and uncertainty thresholds are Team Member 2's integration tasks.
 
 ## GitHub collaboration
 

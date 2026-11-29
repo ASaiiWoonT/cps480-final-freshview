@@ -5,6 +5,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from src.config import ROOT
+from src import pipeline
 from src.images import read_image
 from src.pipeline import analyze_image
 
@@ -35,8 +36,13 @@ def test_untrained_pipeline_does_not_fabricate_predictions():
     assert analyze_image(None)["status"] == "invalid_image"
 
 
-def test_app_starts_without_models_or_uploads():
+def test_app_starts_without_models_or_uploads(monkeypatch):
+    def missing_models():
+        raise pipeline.ModelLoadError("Missing trained weights")
+
+    monkeypatch.setattr(pipeline, "load_models", missing_models)
     app = AppTest.from_file(str(ROOT / "app" / "streamlit_app.py")).run(timeout=20)
     assert not app.exception
     assert app.title[0].value == "FreshView"
-    assert app.button[0].disabled
+    assert app.button(key="assess").disabled
+    assert "Missing trained weights" in app.warning[0].value
