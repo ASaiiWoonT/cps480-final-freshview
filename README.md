@@ -44,6 +44,10 @@ The model predicts the labels `apparently_fresh` (0) and `visible_spoilage` (1).
 
 On the two validation capture sessions the classifier got 36/36 labels correct. The complete pipeline returned 27 predictions, all correct, and declined nine spoiled examples. Image resolution alone predicted 35/36 labels. Use the [training, evaluation and checkpoint guide](docs/day5_day6.md) to reproduce these checks or load the model on another computer.
 
+## Day 8 held-out results
+
+The frozen classifier matched all 15 held-out banana labels. The app returned 13 correct assessments and declined two visibly spoiled photos. Original image size alone also separated all 15 labels across the two capture sessions. The [Day 8 report](docs/day8.md) includes CPU/GPU timings, error examples, the prediction CSV, and two paper figures.
+
 ## Start on this laptop
 
 Open a terminal and run:
