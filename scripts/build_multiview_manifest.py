@@ -1,4 +1,4 @@
-import csv, pathlib, re
+import csv, pathlib, re, random
 
 RAW_ROOT = pathlib.Path(
     "data/multiview-apples/raw/"
@@ -56,6 +56,26 @@ for day_dir in sorted(RAW_ROOT.glob("day *"), key=lambda p: int(DAY_RE.search(p.
                     "",  # split filled in step 2
                 ])
 
+# --- Assign splits by item_id, so every view of one apple stays together ---
+random.seed(42)
+item_ids = sorted(set(r[3] for r in rows))   # r[3] = item_id column
+random.shuffle(item_ids)
+n = len(item_ids)
+train_ids = set(item_ids[:int(.7 * n)])
+val_ids = set(item_ids[int(.7 * n):int(.85 * n)])
+# everything else -> test
+
+def split_for(item_id: str) -> str:
+    if item_id in train_ids:
+        return "train"
+    elif item_id in val_ids:
+        return "val"
+    else:
+        return "test"
+
+for row in rows:
+    row[8] = split_for(row[3])  # fill in the split column (was blank placeholder)
+
 MANIFEST_OUT.parent.mkdir(parents=True, exist_ok=True)
 with open(MANIFEST_OUT, "w", newline="") as f:
     writer = csv.writer(f)
@@ -64,3 +84,4 @@ with open(MANIFEST_OUT, "w", newline="") as f:
     writer.writerows(rows)
 
 print(f"Wrote {len(rows)} rows to {MANIFEST_OUT}")
+print(f"Items: {n} total -> {len(train_ids)} train / {len(val_ids)} val / {n - len(train_ids) - len(val_ids)} test")
