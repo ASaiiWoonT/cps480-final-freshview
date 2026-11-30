@@ -1,6 +1,6 @@
 # Team Member 2 — FreshView onboarding
 
-Your goal is to clone the shared project, start the preview app on your computer, and begin multiview/app work on your own branch. You do not need an NVIDIA GPU or a trained condition model to start.
+Your goal is to clone the shared project, start the app on your computer, and begin multiview/app work on your own branch. You do not need an NVIDIA GPU or a trained condition model to start.
 
 The Linux CPU route below passed a fresh-clone installation, all five tests and both pretrained model checks on November 24, 2026. See the [verification record](day1_verification.md). Windows and macOS still need validation on your machine.
 
@@ -12,15 +12,15 @@ The owner should invite your GitHub account through the repository's **Settings 
 
 Install Git and Python 3.12 from their official installers or your OS package manager. VS Code with the Python extension is optional. On Windows, enable the Python launcher/PATH options during installation. Use a terminal in a directory where you keep your projects.
 
-## 2. Clone once and create your branch
+## 2. Clone once and open your branch
 
 ```bash
 git clone https://github.com/ASaiiWoonT/cps480-final-freshview.git
 cd cps480-final-freshview
-git switch -c feature/multiview-app
+git switch --track origin/feature/multiview
 ```
 
-If you already cloned it, open that folder instead of cloning again. If your local branch already exists, use `git switch feature/multiview-app`. If it exists only on GitHub, run `git fetch origin` and `git switch --track origin/feature/multiview-app`.
+If you already cloned it, open that folder instead of cloning again. If your local branch already exists, use `git switch feature/multiview`. If it exists only on GitHub, run `git fetch origin` and `git switch --track origin/feature/multiview`.
 
 Set your own commit identity for this repository. Replace the examples with your name and your GitHub email (or GitHub-provided private email):
 
@@ -110,7 +110,7 @@ python -m streamlit run app/streamlit_app.py
 
 Expected results: `Environment passed.`, all current tests passing, and a FreshView page at http://localhost:8501. CPU-only operation is expected; do not add `--require-cuda` unless you deliberately installed and want to verify CUDA.
 
-Upload one to three JPEG/PNG photos to check previews. The assessment button is intentionally disabled while the condition model is untrained. Stop the server with Ctrl+C.
+Follow the [Day 7 branch and model handoff](day7.md#team-member-2). With both models loaded, upload one to three JPEG/PNG photos of the same banana and select **Assess visible condition**. Each view shows a result or retake message. Stop the server with Ctrl+C.
 
 For the full Day 1 model check, run separately:
 
@@ -125,18 +125,18 @@ These download the public pretrained models if needed. YOLO uses a blank image b
 
 | Responsibility | Files | Current state |
 | --- | --- | --- |
-| Uploads, previews and eventual results UI | `app/streamlit_app.py`, `src/images.py` | Working preview and image validation |
+| Uploads, previews and per-view results | `app/streamlit_app.py`, `src/images.py` | Working upload-to-result flow |
 | Combine 1–3 views of the same item | `src/multiview.py` | Placeholder |
 | Disagreement and abstention | `src/uncertainty.py` | Placeholder; thresholds not selected |
-| Vision integration boundary | `src/pipeline.py`, `docs/interface_contract.md` | Stub returns `not_ready`, with no predictions |
-| App/fusion/uncertainty tests | `tests/` | Five baseline tests; extend as features are implemented |
-| Dataset grouping research | `docs/dataset_sources.md`, `data/manifests/` | Worksheet and empty manifest directory |
+| Vision integration boundary | `src/pipeline.py`, `docs/interface_contract.md` | Single-photo detector and trained banana classifier |
+| App/fusion/uncertainty tests | `tests/` | Existing preview and single-photo handoff checks |
+| Dataset grouping research | `docs/dataset_sources.md`, `data/manifests/` | Grouped classifier split and 19 three-view demonstration sets |
 
 Team Member 1 owns dataset preparation, identification, segmentation and condition-model training. Coordinate changes to `src/pipeline.py`, `src/images.py`, `configs/`, and shared dependencies with each other.
 
-Read [the interface contract](interface_contract.md) before connecting modules. Class order is `apparently_fresh` (0), `visible_spoilage` (1). Banana is provisional. Do not present test vectors or the untrained classifier as real assessments. Synthetic probability vectors are appropriate in isolated fusion tests, clearly labeled as test data.
+Read [the interface contract](interface_contract.md) before connecting modules. The supported produce type is banana. Class order is `apparently_fresh` (0), `visible_spoilage` (1). Use synthetic probability vectors in isolated fusion tests. Use the trained checkpoint for photo predictions.
 
-Day 2 for you is checking whether public datasets have genuine views of the same physical item and suitable condition labels. Record evidence in the dataset worksheet. Do not construct multiview groups from unrelated images. Model training and final integration are later-day tasks.
+The [Day 3 guide](day3.md) identifies 19 TR-6 demonstration sets. They are suitable for exercising the app, with independent specimen identities still unverified.
 
 ## 7. Share changes and stay in sync
 
@@ -160,10 +160,10 @@ Follow [CONTRIBUTING.md](../CONTRIBUTING.md) for updating your branch, committin
 ## Ready-to-work checklist
 
 - [ ] I can open the shared repository and have accepted collaborator access.
-- [ ] My branch is `feature/multiview-app`, not `main`.
+- [ ] My branch is `feature/multiview`, not `main`.
 - [ ] My interpreter points into my own `.venv`.
 - [ ] Dependency and environment checks pass.
-- [ ] The current tests pass and the Streamlit preview opens.
+- [ ] The current tests pass and the Streamlit app opens.
 - [ ] Both model smoke checks pass, or any download/platform blocker is recorded.
 - [ ] We have reviewed labels, image inputs, failure statuses and file responsibilities together.
 - [ ] I know how to push my branch and open a pull request.

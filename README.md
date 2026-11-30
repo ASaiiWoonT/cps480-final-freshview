@@ -15,11 +15,38 @@ git clone https://github.com/ASaiiWoonT/cps480-final-freshview.git
 cd cps480-final-freshview
 ```
 
-## Day 1 status
+## Day 2: datasets and inspection
 
-This is an environment and interface starter, not a trained freshness system. The app accepts 1–3 JPEG/PNG views of the same item and previews them. YOLO11 Nano Segmentation and ConvNeXt V2 Atto have separate verification scripts. The new two-class condition head requires training before its output can be used.
+Banana data has been acquired and inspected locally: 400 original Mendeley images and 323 classified TR-6 RGB images. Source files are excluded from Git. After installing dependencies and activating `.venv`, teammates can reproduce the same subsets:
 
-Banana is the provisional first produce type, pending Day 2 dataset inspection. Labels are `apparently_fresh` (0) and `visible_spoilage` (1). Visual condition is not a food-safety or shelf-life determination.
+```bash
+python scripts/download_dataset.py all
+python scripts/inspect_dataset.py
+python scripts/inspect_multiview.py
+python scripts/check_detection_samples.py --device auto
+```
+
+See [the Day 2 workflow](docs/day2_workflow.md), [findings and decisions](docs/day2_report.md), and [dataset sources/licenses](docs/dataset_sources.md). Day 3 used these findings to prepare a grouped split for Mendeley and separate multiview demonstrations for TR-6.
+
+## Day 4 detection and segmentation
+
+See the [Day 4 guide](docs/day4.md) for the one-photo command, teammate API, and reviewed crop examples by sample number.
+
+## Application status
+
+Upload 1–3 JPEG or PNG photos of the same banana and click **Assess visible condition**. Each accepted view shows its crop, condition scores and processing time. A declined view shows a reason and a prompt for another photo. **New assessment** clears all views and results.
+
+For assessment on another computer, first copy the trained checkpoint as described in the [model handoff](docs/day5_day6.md#use-the-saved-model). The [Day 7 guide](docs/day7.md) covers the integration tests and the handoff to the multiview branch.
+
+The model predicts the labels `apparently_fresh` (0) and `visible_spoilage` (1). These describe visible appearance only. Food safety and shelf life are outside the project scope.
+
+## Days 5–6 banana classifier
+
+On the two validation capture sessions the classifier got 36/36 labels correct. The complete pipeline returned 27 predictions, all correct, and declined nine spoiled examples. Image resolution alone predicted 35/36 labels. Use the [training, evaluation and checkpoint guide](docs/day5_day6.md) to reproduce these checks or load the model on another computer.
+
+## Day 8 held-out results
+
+The frozen classifier matched all 15 held-out banana labels. The app returned 13 correct assessments and declined two visibly spoiled photos. Original image size alone also separated all 15 labels across the two capture sessions. The [Day 8 report](docs/day8.md) includes CPU/GPU timings, error examples, the prediction CSV, and two paper figures.
 
 ## Start on this laptop
 
@@ -93,19 +120,19 @@ Inspect annotated output in `results/smoke/yolo*`. The confidence threshold of 0
 
 | Path | Purpose |
 | --- | --- |
-| `app/` | Streamlit upload/preview skeleton, for Team Member 2 |
+| `app/` | Streamlit uploads, previews and per-view assessments |
 | `src/` | Image handling, shared configuration, runtime helpers, pipeline interface and future module placeholders |
-| `scripts/` | Environment/model checks and placeholders for later dataset/training work |
+| `scripts/` | Environment checks, dataset preparation, training and validation |
 | `configs/` | Class mapping and provisional experiment settings |
 | `data/raw/`, `data/processed/` | Local datasets, excluded from Git |
 | `data/manifests/` | Trackable dataset metadata and split records |
 | `models/` | Downloaded/trained weights, excluded from Git |
 | `results/` | Evaluation outputs; temporary smoke results excluded |
-| `tests/` | Offline image handling, placeholder contract and app startup checks |
+| `tests/` | Offline image handling, dataset, detector, classifier handoff and app startup checks |
 | `docs/` | Interface agreement, dataset worksheet and verification record |
 | `notebooks/`, `paper/` | Exploration and paper materials |
 
-`src.pipeline.analyze_image` returns `not_ready` with no fabricated predictions. The proposed eventual interface is documented in `docs/interface_contract.md`. Training, segmentation extraction, fusion and uncertainty logic are later-day work; their placeholders explicitly say so. Uncertainty thresholds remain unset until validation.
+The app loads both models once per session with `src.pipeline.load_models` and calls `analyze_image` for each view. The [interface contract](docs/interface_contract.md) describes the return values. Multiview fusion and uncertainty thresholds are Team Member 2's integration tasks.
 
 ## GitHub collaboration
 
@@ -115,9 +142,9 @@ Keep `main` usable and propose changes through feature branches and pull request
 
 Do not upload `.venv/`, `.cache/`, datasets, model weights, credentials or temporary smoke results. Git applies `.gitignore` when selecting new files; GitHub's browser uploader does not apply your local ignore rules. Empty project folders are represented by `.gitkeep` files.
 
-## Day 2 next steps
+## Day 3 prepared data
 
-Use `docs/dataset_sources.md` to record sources, licenses, exact labels and item/view grouping. Agree on supported produce and the interface with your teammate. Detect duplicates and split by physical item/source where applicable before training. Do not group unrelated photographs into artificial multiview items.
+Run `python scripts/prepare_dataset.py` after downloading the data. The [Day 3 guide](docs/day3.md) documents the reviewed split, the 19 multiview demo sets and their limitations.
 
 ## Model references
 
