@@ -1,0 +1,95 @@
+{
+  "status": "ok",
+  "produce_type": "apple",
+  "fused": {
+    "fused": {
+      "apparently_fresh": 0.5937443278192142,
+      "visible_spoilage": 0.4062556721807859
+    },
+    "per_view": {
+      "view_1": {
+        "apparently_fresh": 0.8189973544673159,
+        "visible_spoilage": 0.18100264553268414
+      },
+      "view_2": {
+        "apparently_fresh": 0.2938861997651267,
+        "visible_spoilage": 0.7061138002348732
+      },
+      "view_3": {
+        "apparently_fresh": 0.6683494292251997,
+        "visible_spoilage": 0.33165057077480026
+      }
+    },
+    "n_views": 3,
+    "final_label": "apparently_fresh"
+  },
+  "assessment": {
+    "decision": "uncertain",
+    "max_prob": 0.5937443278192142,
+    "entropy": 0.6754667349179521,
+    "disagreement": 0.5251111547021892,
+    "message": "Views disagree or confidence is low \u2014 consider uploading another photo."
+  },
+  "views": [
+    {
+      "filename": "apple1_1.jpg",
+      "status": "success",
+      "probabilities": {
+        "apparently_fresh": 0.8189973544673159,
+        "visible_spoilage": 0.18100264553268414
+      },
+      "produce_type": "apple",
+      "source_panel": {
+        "index": 4,
+        "count": 9,
+        "box": [
+          5760,
+          0,
+          7680,
+          1080
+        ]
+      },
+      "error": null
+    },
+    {
+      "filename": "apple1_4.jpg",
+      "status": "success",
+      "probabilities": {
+        "apparently_fresh": 0.2938861997651267,
+        "visible_spoilage": 0.7061138002348732
+      },
+      "produce_type": "apple",
+      "source_panel": {
+        "index": 4,
+        "count": 9,
+        "box": [
+          5760,
+          0,
+          7680,
+          1080
+        ]
+      },
+      "error": null
+    },
+    {
+      "filename": "apple1_7.jpg",
+      "status": "success",
+      "probabilities": {
+        "apparently_fresh": 0.6683494292251997,
+        "visible_spoilage": 0.33165057077480026
+      },
+      "produce_type": "apple",
+      "source_panel": {
+        "index": 4,
+        "count": 9,
+        "box": [
+          5760,
+          0,
+          7680,
+          1080
+        ]
+      },
+      "error": null
+    }
+  ]
+}

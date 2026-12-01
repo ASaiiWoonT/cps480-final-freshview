@@ -1,76 +1,57 @@
 \documentclass[conference]{IEEEtran}
-\usepackage{amsmath,graphicx,booktabs,url,tikz,balance}
-\usetikzlibrary{arrows.meta,positioning}
-\title{FreshView for Visible Banana Condition Assessment}
-\author{\IEEEauthorblockN{Sai Woon Tip and Alan Torres}
-\IEEEauthorblockA{CPS480 Final Project \quad Provisional implementation report \quad December 1, 2026}}
+\usepackage{amsmath,graphicx,booktabs,url,balance}
+\title{FreshView: Multiview Visible-Condition Assessment of Nine Fruits and Vegetables}
+\author{\IEEEauthorblockN{Sai Woon Tip and Alan Torres}\IEEEauthorblockA{CPS480 Final Project \quad Provisional implementation report \quad December 1, 2026}}
 \begin{document}
 \maketitle
 \begin{abstract}
-A produce-condition app must first find the fruit, including when a dark peel looks unfamiliar to its detector. We implemented a single-banana assessment pipeline with YOLO11 instance segmentation and a fine-tuned ConvNeXt V2 Atto classifier. Users can submit up to three views of one item, inspect the extracted banana, and receive a combined assessment or a request for another photo. On 15 held-out originals the classifier matched all source labels, but the complete app returned 13 correct assessments and declined two visibly spoiled bananas. A classifier using original pixel count alone also matched all 15 labels. We report this small, session-confounded result alongside a separate demonstration of fusion and disagreement on 19 capture sessions.
+FreshView identifies an item in up to three photographs and estimates whether it looks apparently fresh or shows visible spoilage. Its nine foods include four culinary vegetables: bitter melon, cucumber, eggplant and tomato. A ConvNeXt V2 classifier trained on two labeled sources estimates food identity and condition. Instance masks or foreground extraction provide a visual check. On 582 held-out photographs, the deployed system returned 516 correct identity-and-condition decisions. 44 required a new photo and 7 yielded uncertain condition. Same-item demonstrations exercise multiview disagreement separately. These experiments describe visible appearance under the sampled conditions.
 \end{abstract}
-\section{Task and Data}
-We assess visible appearance in ordinary RGB photographs. The two outputs are \emph{apparently fresh} and \emph{visible spoilage}. They describe the dataset's visual categories. The system cannot determine food safety, internal condition or remaining shelf life. Our practical question is whether the app can recognize a single banana, preserve condition-relevant markings and flag photographs that do not support a decision.
 
-For classifier development we used the original banana photographs from Sultana, Jahan and Uddin's fresh and rotten fruits dataset~\cite{sultana2022freshrotten}. We screened all 400 originals. We excluded 186 multi-banana scenes, set aside 31 fresh-labeled examples with ambiguous discoloration, and omitted three single-banana images lacking capture times. The resulting 180 images retained their source labels. This selection favors clearer, single-item scenes.
+\section{Question and Data}
+Does combining views of one physical item reduce confident errors compared with one view? We implemented three comparisons: single-view prediction, mean-probability fusion, and fusion with uncertainty. The single-photo test measures end-to-end performance. The smaller paired demonstration measures how the policy behaves when views differ.
 
-We grouped photos chronologically, starting a session after a gap exceeding 30 minutes, and kept each of eight sessions in one partition. Train, validation and test contained 129, 36 and 15 images, respectively. Their fresh/spoiled counts were 42/87, 9/27 and 5/10. Image hashes and capture groups were checked across partitions. A capture session is an approximation to specimen identity. Each held-out class came from just one session.
+Sultana et al. provide original fresh and rotten fruit images~\cite{sultana2022freshrotten}. Our banana baseline retained 180 single-item images in eight capture sessions (129 training, 36 validation, 15 test). The extension screened 800 original apple/orange photos. Capture dates stayed together, byte duplicates were removed, and close perceptual matches across splits were screened. Twelve photos per food and condition were sampled from the held-out day before running the detector.
 
-\section{Implemented Vision Pipeline}
-The upload reader accepts JPEG and PNG, applies EXIF orientation, and converts to RGB. YOLO11n-seg~\cite{ultralytics11} runs once per view at detector input size 640 with a 0.25 confidence threshold. From the candidate produce detections, the system requires exactly one supported banana and a usable instance mask. The interface returns the mask, its bounding box, a gray-background crop and detection confidence, or a typed failure reason. This permits inspection of what the model found (Fig.~\ref{fig:flow}).
-\begin{figure}[ht]
-\centering
-\begin{tikzpicture}[font=\scriptsize, box/.style={draw,rounded corners=2pt,align=center,inner sep=3pt,minimum height=8mm}, arr/.style={-{Latex[length=1.6mm]},semithick}]
-\node[box] (a) {Oriented\\RGB photo};
-\node[box,right=4mm of a] (b) {YOLO11n-seg\\one banana + mask};
-\node[box,right=4mm of b] (c) {ConvNeXt V2\\original RGB};
-\draw[arr] (a)--(b); \draw[arr] (b)--(c);
-\node[box,below=5mm of b] (d) {Retake if a view fails};
-\node[box,below=5mm of c] (e) {Mean scores\\+ disagreement};
-\draw[arr] (b)--(d); \draw[arr] (c)--(e);
-\end{tikzpicture}
-\caption{The mask gates inference and provides a preview. Accepted views retain their original pixels for classification.}\label{fig:flow}
-\end{figure}
+Risdin et al.'s AgriFreshNET~\cite{agrifresh} supplies banana, bitter melon, cucumber, eggplant, orange, papaya, pineapple and tomato. We used timestamped camera or messaging filenames from the fresh and rotten folders in the published processed archive. We excluded semi-fresh labels, pre-generated augmentations and exact decoded-pixel duplicates. All images from one source date stayed in a single partition. Cross-partition 64-bit difference hashes within Hamming distance four were excluded. The two sources supplied 3,105 training photos (2,409 AgriFreshNET and 696 Sultana), 575 validation photos, and 582 test photos. Capture date approximates acquisition conditions. Physical specimens can recur across days.
 
-ConvNeXt V2 couples a convolutional backbone with masked-autoencoder pretraining and global response normalization~\cite{woo2023convnext}. We initialized the Atto network with published FCMAE/ImageNet-1k weights~\cite{attocard} and replaced its head with two outputs. Each full image is fit into a $224\times224$ square with gray padding and normalized with the checkpoint's channel statistics. Only training inputs receive random horizontal flips.
+\section{Implementation}
+The RGB image reader enforces size limits and applies EXIF orientation. YOLO11n-seg, pretrained on COCO~\cite{ultralytics11}, runs at input size 640 and confidence 0.25. It supplies an instance mask for COCO produce candidates. A pretrained ConvNeXt V2 Atto backbone~\cite{woo2023convnext,attocard} with an 18-output head models nine identities crossed with two conditions. For food $f$, its identity score is $p(f)=\sum_c p(f,c)$. For a selected identity the displayed condition scores are $p(f,c)/p(f)$. Images are padded to $224\times224$ and normalized with the backbone's channel statistics.
 
-With seed 42, we compared two ten-epoch runs: head-only training and training the head plus the final backbone stage. Both used inverse-frequency weighted cross-entropy, AdamW, learning rate $10^{-4}$, weight decay 0.01 and batch size 16. We selected the checkpoint by validation macro F1, breaking ties with unweighted validation loss. Both variants reached macro F1 of 1.00. The final-stage run won at epoch 10 (loss 0.000092). On the 27 validation photos accepted by the detector, both original and masked inputs yielded 27 correct labels. We froze the original-image path before evaluating the test set.
+On ordinary photos, the broad classifier proposes identities above 0.85. A single COCO produce mask can support the proposal. If the COCO class is outside the nine supported foods, the broad model must independently score the same identity above 0.85 on the masked crop as well. When YOLO finds no candidate or dominant non-food object, GrabCut estimates a foreground mask and a connected-component check requires one dominant object. Multiple candidate detections trigger a retake. Segmented apples and lower-confidence cases can use the apple/orange specialist trained on 348 crops, or the frozen banana specialist trained on 129 full images. The apple/orange specialist requires at least 0.70 identity confidence. Masks and scores are exposed separately so the user can inspect what was isolated.
 
-\section{Multiview Decision}
-For $k\in\{1,2,3\}$ submitted views of one item, let $p_i$ denote the single-view probability of visible spoilage. If every view passes detection and segmentation, we compute $\bar p=k^{-1}\sum_i p_i$ and disagreement $D=\max_i p_i-\min_i p_i$. The mean-score decision uses the larger class probability. The uncertainty rule returns \emph{uncertain} if $\max(\bar p,1-\bar p)<0.70$ or $D>0.30$. These are provisional demonstration thresholds. A failed view instead triggers a retake, while the interface retains the other per-view results. Averaging correlated photos does not provide a calibrated probability for the item.
+For the broad model, we fine-tuned the last stage and classification head for ten epochs with seed 42, AdamW, learning rate $10^{-4}$, batch size 16, inverse class-frequency weighting and horizontal flips on training images only. Selection used validation macro F1 across all 18 outputs, then validation loss. The selected epoch was 10 (macro F1 0.993). The two specialist checkpoints and their selection records are included. The training audit verifies checkpoint and manifest hashes and counts the training images for each food and source.
 
-\section{Initial Results}
-\subsection{Frozen single-view test}
-Table~\ref{tab:heldout} separates classifier performance on known bananas from the app's ability to return a condition. Standalone accuracy and macro F1 were 1.00, with confusion matrix $[[5,0],[0,10]]$ (fresh first). Accuracy conditional on a returned prediction was 13/13. The end-to-end correct-return rate was 13/15 (86.7\%). Zero of the ten spoiled photos received a fresh prediction. Two dark, upright spoiled bananas, source images 115 and 116, were missed by YOLO and received no condition scores. Ground-truth masks were unavailable for measuring mask overlap.
+\section{End-to-End Results}
+A correct result requires both the food and the issued condition to match their source labels. Wrong includes wrong identity or condition. Retake includes detection or segmentation failure. Uncertain means the view passed extraction but the condition decision abstained. All rows contribute to the denominator.
+
 \begin{table}[ht]
-\centering\caption{Held-out outcomes by source label}\label{tab:heldout}
-\setlength{\tabcolsep}{3pt}\small\begin{tabular}{lrrrr}\toprule Condition & $n$ & Model correct & App correct & Retake\\\midrule
-Apparently fresh & 5 & 5 & 5 & 0\\
-Visible spoilage & 10 & 10 & 8 & 2\\\midrule
-Total & 15 & 15 & 13 & 2\\\bottomrule\end{tabular}
+\centering\caption{Held-out single-view decisions by food}\label{tab:all}
+\small\setlength{\tabcolsep}{3pt}\begin{tabular}{lrrrrr}\toprule
+Food & Tested & Correct & Wrong & Uncertain & Retake\\\midrule
+Apple & 24 & 18 & 0 & 1 & 5\\
+Banana & 100 & 85 & 4 & 1 & 10\\
+Bitter melon & 66 & 61 & 3 & 1 & 1\\
+Cucumber & 54 & 50 & 0 & 0 & 4\\
+Eggplant & 45 & 44 & 0 & 0 & 1\\
+Orange & 47 & 33 & 7 & 2 & 5\\
+Papaya & 94 & 93 & 0 & 0 & 1\\
+Pineapple & 71 & 70 & 0 & 1 & 0\\
+Tomato & 81 & 62 & 1 & 1 & 17\\
+\midrule Total & 582 & 516 & 15 & 7 & 44\\\bottomrule\end{tabular}
 \end{table}
 
-A depth-one decision tree fitted to original pixel counts on the training partition alone classified 35/36 validation images and 15/15 test images correctly. The neural network receives normalized pixels. This comparison exposes a strong acquisition cue and prevents a claim of generalization to unseen cameras or specimens. On an RTX 4060 Laptop GPU, median warm classifier and full pipeline times were 91.9 and 126.1 ms per test photo. CPU medians were 105.7 and 208.9 ms. Timing excludes file decoding, model load and UI rendering.
+Of 255 source-labeled spoiled photos, 15 received an apparently-fresh decision. For oranges the corresponding count was 7 of 21. Across the 582 CPU runs, 581 decisions agreed with GPU. CPU accepted one additional fresh tomato that the GPU detector flagged as multiple objects. A first integration run exposed COCO broccoli labels blocking bitter melon. We checked the failure on validation photos, corrected how the models share masks, and reran the same test photos. Treat these results as a development benchmark. The AgriFreshNET and Sultana test sets both come from sources used in fine-tuning. Their backgrounds, acquisition devices and repeated specimens can inflate measured performance. The frozen banana baseline illustrates this risk: a training-fitted pixel-area rule also separated all 15 Sultana test labels. No ground-truth masks were supplied to estimate mask overlap. Shelf life, internal damage and microbial safety require other observations.
 
-\subsection{Multiview demonstration}
-From the classified banana RGB subset of TR-6~\cite{bagyammal2025trimodal}, we selected 19 three-photo sessions. The first, sixth and eleventh chronological images within each session provide a fixed input order. Table~\ref{tab:views} uses the first one, two or three of these same photos. At three views the system produced 12 mean-score labels. The uncertainty rule retained nine and flagged three. In one flagged session the mean spoilage probability was 0.123, yet the per-view range was 0.321. This is a concrete case where the mean hides a meaningful difference between views.
-\begin{table}[ht]
-\centering\caption{TR-6 descriptive outcomes across the same 19 sessions}\label{tab:views}
-\setlength{\tabcolsep}{3pt}\small\begin{tabular}{crrrr}\toprule
-Views & Mean available & Condition issued & Uncertain & Retake\\\midrule
-1 & 13 & 12 & 1 & 6\\
-2 & 13 & 11 & 2 & 6\\
-3 & 12 & 9 & 3 & 7\\\bottomrule\end{tabular}
-\end{table}
-Repeated sessions may show the same physical banana at different times. These counts characterize the program's behavior. Evidence for improved multiview accuracy would require independently identified items, comparable labels and thresholds calibrated on a separate set. The 15 Mendeley originals and 19 TR-6 sessions cannot be paired for that comparison.
+\section{Multiview Demonstration}
+Each upload represents one view. After every view passes and their identities agree, FreshView averages condition probabilities. It returns uncertain if the maximum mean score is below 0.70 or the range of per-view spoilage scores exceeds 0.30. A failed view stays visible and triggers a retake. A set containing different predicted foods receives no combined condition.
 
-\section{Implementation and Contributions}
-\textbf{Sai Woon Tip} prepared and audited the banana data and grouped splits, implemented detection and mask extraction, trained and froze the classifier, and evaluated the deployed single-view pipeline. The data-model branch contains the model loader, per-view Streamlit flow, held-out predictions and reproducible figures. The submission integrates that inference path with Alan's fusion code and includes model-backed regression tests, packaged demonstrations and this provisional report.
+In 19 ordered TR-6 banana capture sessions~\cite{bagyammal2025trimodal}, the three-view policy issued 14 labels, flagged 2 sessions and requested 3 retakes. Session identities may repeat across days. In the separate Kinnaur apple demo~\cite{gaikwad}, each $17280\times1080$ file concatenates nine exposures. The original full strip produced no YOLO candidate. Detecting the dark reference and selecting a well-exposed, low-color-cast panel restored identification. Files 1, 4 and 7 show different orientations of the same apple. All three were recognized. The condition rule flagged disagreement. Capture-day ripeness proxies cannot establish visible spoilage. An independent, labeled same-item test set is still needed to quantify any gain in multiview accuracy.
 
-\textbf{Alan Torres} implemented the background-removal experiment, apple manifest builder and split validator, mean-score fusion, disagreement and entropy functions, uncertainty rules, unit tests and an initial multiview app adapter. The apple manifest contains 3,231 image records and 359 item-day identifiers. Its condition labels are capture-day proxies. Capture-day splits do not establish physical-apple independence across days. This dataset and the optional background-removal experiment remain separate from the reported banana results.
+\section{Contributions and Deliverables}
+\textbf{Sai Woon Tip} developed the data/model branch: dataset acquisition, grouped splits, recognition, mask extraction, single-view training and evaluation. The integrated submission extends that work to nine foods, includes three trained checkpoints, handles exposure strips, and reports per-food outcomes.
 
-The executable demonstration includes three real input sets, reference JSON, and a screen recording. The source bundle includes the training, inference and evaluation code, both weights, per-photo results and the two vector evaluation figures. The next study should collect identified bananas under comparable camera conditions and multiple angles, with particular attention to dark and partially framed spoiled fruit.
-
+\textbf{Alan Torres} developed the multiview branch: the 3,231-row apple manifest, capture-day split checks, optional background-removal experiment, mean fusion, disagreement and uncertainty rules, tests and initial app adapter. The integrated app uses these fusion rules after each accepted view. The package includes the runnable Streamlit and CLI demonstrations, per-image predictions, screenshots, a walkthrough, editable report and briefing, plus complete test inputs and third-party notices.
 \balance
 \bibliographystyle{IEEEtran}
 \bibliography{dataset_references}

@@ -1,0 +1,38 @@
+{
+  "status": "ok",
+  "produce_type": "orange",
+  "fused": {
+    "fused": {
+      "apparently_fresh": 0.017418866758185637,
+      "visible_spoilage": 0.9825811332418144
+    },
+    "per_view": {
+      "view_1": {
+        "apparently_fresh": 0.017418866758185637,
+        "visible_spoilage": 0.9825811332418144
+      }
+    },
+    "n_views": 1,
+    "final_label": "visible_spoilage"
+  },
+  "assessment": {
+    "decision": "visible_spoilage",
+    "max_prob": 0.9825811332418144,
+    "entropy": 0.08781618758131725,
+    "disagreement": 0.0,
+    "message": null
+  },
+  "views": [
+    {
+      "filename": "RottenOrange (39).jpg",
+      "status": "success",
+      "probabilities": {
+        "apparently_fresh": 0.017418866758185637,
+        "visible_spoilage": 0.9825811332418144
+      },
+      "produce_type": "orange",
+      "source_panel": null,
+      "error": null
+    }
+  ]
+}

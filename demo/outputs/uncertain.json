@@ -3,21 +3,21 @@
   "produce_type": "banana",
   "fused": {
     "fused": {
-      "apparently_fresh": 0.8759560783704122,
-      "visible_spoilage": 0.12404392830406626
+      "apparently_fresh": 0.7540322930392852,
+      "visible_spoilage": 0.24596770696071488
     },
     "per_view": {
       "view_1": {
-        "apparently_fresh": 0.9956875443458557,
-        "visible_spoilage": 0.004312468226999044
+        "apparently_fresh": 0.9297465332444627,
+        "visible_spoilage": 0.0702534667555373
       },
       "view_2": {
-        "apparently_fresh": 0.9588620066642761,
-        "visible_spoilage": 0.041137970983982086
+        "apparently_fresh": 0.5213341970243787,
+        "visible_spoilage": 0.4786658029756213
       },
       "view_3": {
-        "apparently_fresh": 0.6733186841011047,
-        "visible_spoilage": 0.32668134570121765
+        "apparently_fresh": 0.811016148849014,
+        "visible_spoilage": 0.188983851150986
       }
     },
     "n_views": 3,
@@ -25,37 +25,43 @@
   },
   "assessment": {
     "decision": "uncertain",
-    "max_prob": 0.8759560783704122,
-    "entropy": 0.3749055380602664,
-    "disagreement": 0.3223688774742186,
+    "max_prob": 0.7540322930392852,
+    "entropy": 0.557861702685109,
+    "disagreement": 0.408412336220084,
     "message": "Views disagree or confidence is low \u2014 consider uploading another photo."
   },
   "views": [
     {
-      "filename": "20250913_093355.jpg",
+      "filename": "20250915_132239.jpg",
       "status": "success",
       "probabilities": {
-        "apparently_fresh": 0.9956875443458557,
-        "visible_spoilage": 0.004312468226999044
+        "apparently_fresh": 0.9297465332444627,
+        "visible_spoilage": 0.0702534667555373
       },
+      "produce_type": "banana",
+      "source_panel": null,
       "error": null
     },
     {
-      "filename": "20250913_093422.jpg",
+      "filename": "20250915_132310.jpg",
       "status": "success",
       "probabilities": {
-        "apparently_fresh": 0.9588620066642761,
-        "visible_spoilage": 0.041137970983982086
+        "apparently_fresh": 0.5213341970243787,
+        "visible_spoilage": 0.4786658029756213
       },
+      "produce_type": "banana",
+      "source_panel": null,
       "error": null
     },
     {
-      "filename": "20250913_093456.jpg",
+      "filename": "20250915_132333.jpg",
       "status": "success",
       "probabilities": {
-        "apparently_fresh": 0.6733186841011047,
-        "visible_spoilage": 0.32668134570121765
+        "apparently_fresh": 0.811016148849014,
+        "visible_spoilage": 0.188983851150986
       },
+      "produce_type": "banana",
+      "source_panel": null,
       "error": null
     }
   ]

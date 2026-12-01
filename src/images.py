@@ -35,3 +35,29 @@ def read_image(file):
     except (SyntaxError, OSError, Image.DecompressionBombError,
             Image.DecompressionBombWarning) as error:
         raise ValueError("This file could not be read as an image.") from error
+
+
+def capture_panel(image):
+    """Recognize the Gaikwad nine-exposure strip by geometry and its dark reference."""
+    import numpy as np
+
+    width, height = image.size
+    if width != 16 * height or width % 9:
+        return image, None
+    panel_width = width // 9
+    means = []
+    for index in range(9):
+        box = (index * panel_width, 0, (index + 1) * panel_width, height)
+        sample = image.resize((32, 18), Image.Resampling.BOX, box=box)
+        means.append(np.asarray(sample).mean(axis=(0, 1)))
+    if max(means[0]) > 18:
+        return image, None
+    # The numbered panels vary in illumination. Prefer the least color-cast
+    # well-exposed panel; a black or strongly tinted frame cannot show skin color.
+    eligible = [(float(np.ptp(rgb) / rgb.mean()), index) for index, rgb in enumerate(means[1:], 1)
+                if min(rgb) > 40 and rgb.mean() < 235 and np.ptp(rgb) / rgb.mean() < .35]
+    if not eligible:
+        raise ValueError("This exposure strip has no usable natural-color panel. Upload an ordinary color photo.")
+    _, index = min(eligible)
+    box = (index * panel_width, 0, (index + 1) * panel_width, height)
+    return image.crop(box), {"index": index + 1, "count": 9, "box": box}

@@ -1,4 +1,18 @@
-# Dataset sources and Day 2 selection
+# Dataset sources and training coverage
+
+## Current nine-food model
+
+The mixed-food checkpoint was trained on 2,409 AgriFreshNET photos and 696 Sultana photos. Fresh and rotten examples are present for every deployed food. See the [per-food training audit](../results/mixed_produce/training_sources.csv) and the [held-out predictions](../results/mixed_produce/predictions.csv). The two additional checkpoints specialize in bananas and apple/orange crops. Counts reported per checkpoint can include photographs used by another checkpoint.
+
+AgriFreshNET adds bitter melon, cucumber, eggplant, papaya, pineapple, and tomato and supplies a second source for bananas and oranges. Only dated, unprefixed camera or messaging photos from the fresh and rotten folders of the published processed ZIP are eligible. The selection excludes intermediate stages and prefabricated augmentations. Complete calendar dates stay together across foods. The broad model uses ordinary full-image RGB inputs. [AgriFreshNET v1](https://doi.org/10.17632/42m5tb7yv9.1)
+
+The TR-6 banana sessions and the Gaikwad and Kothari Kinnaur apple strips exercise multiview behavior. Neither demo source contributed to the condition models. COCO supplied pretrained masks, and ImageNet supplied initial visual features.
+
+### Out-of-scope probes
+
+The app also declined all 16 broccoli and carrot crops in a small open-set smoke check. These examples were drawn from the Ultralytics COCO128 sample. For class indices 50 and 51, we expanded each annotated box by a factor of 1.12 about its center and kept crops with both dimensions above 40 pixels. The [probe results](../results/mixed_produce/out_of_scope.csv) retain the class index, COCO image ID and annotation row. These examples did not contribute to the condition checkpoints. [COCO128](https://docs.ultralytics.com/datasets/detect/coco128/)
+
+## Original Day 2 selection
 
 Reviewed November 25, 2026. Banana is selected for initial development. These are inspection data, not an approved training split.
 

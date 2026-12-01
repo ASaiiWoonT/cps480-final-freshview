@@ -4,27 +4,33 @@
   "message": "Replace the declined view to obtain a combined assessment.",
   "views": [
     {
-      "filename": "20250916_164751.jpg",
+      "filename": "20250918_085017.jpg",
       "status": "success",
       "probabilities": {
-        "apparently_fresh": 0.005348179489374161,
-        "visible_spoilage": 0.9946517944335938
+        "apparently_fresh": 8.721326784764073e-05,
+        "visible_spoilage": 0.9999127867321523
       },
+      "produce_type": "banana",
+      "source_panel": null,
       "error": null
     },
     {
-      "filename": "20250916_164809.jpg",
+      "filename": "20250918_085042.jpg",
       "status": "success",
       "probabilities": {
-        "apparently_fresh": 0.005206153728067875,
-        "visible_spoilage": 0.9947938323020935
+        "apparently_fresh": 0.00024884856924946487,
+        "visible_spoilage": 0.9997511514307506
       },
+      "produce_type": "banana",
+      "source_panel": null,
       "error": null
     },
     {
-      "filename": "20250916_164841.jpg",
+      "filename": "20250918_085102.jpg",
       "status": "no_produce_detected",
       "probabilities": null,
+      "produce_type": null,
+      "source_panel": null,
       "error": "No candidate produce detected."
     }
   ]

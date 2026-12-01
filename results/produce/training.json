@@ -1,0 +1,18 @@
+{
+  "selected": {
+    "epoch": 4,
+    "validation_macro_f1": 0.9007246376811594,
+    "validation_loss": 0.19067631743848323
+  },
+  "train_crops": 348,
+  "validation_crops": 50,
+  "training_counts": {
+    "0": 54,
+    "2": 98,
+    "1": 63,
+    "3": 133
+  },
+  "manifest_sha256": "6be8e9a12d9038cd1b649e718dbd17cf800eaa21f793284b691cbce07d7dcb15",
+  "checkpoint_sha256": "a05ef4cdd18a91d5ff326ddeb72ca5fd2eb42fb54ead663e7745e5bf417d3bc1",
+  "seed": 42
+}

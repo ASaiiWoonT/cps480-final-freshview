@@ -23,24 +23,42 @@ def new_assessment():
     st.session_state.upload_round += 1
 
 
+def preview(image):
+    thumb = image.copy()
+    thumb.thumbnail((400, 230))
+    return thumb
+
+
 def show_result(result):
     if result["status"] != "success":
         st.warning(result["error"])
-        st.caption("Try another photo with one banana fully in view.")
+        st.caption("Try another photo with one supported fruit or vegetable fully in view.")
         return
+    fruit = result.get("produce_type") or "produce"
     scores = result["condition_probabilities"]
     label = max(scores, key=scores.get).replace("_", " ").capitalize()
     st.subheader(label)
-    st.image(result["segmented_image"], caption="Detected banana", width="stretch")
+    if panel := result.get("source_panel"):
+        st.caption(f"Exposure strip · panel {panel['index']} of {panel['count']} used as one view")
+    st.image(preview(result["segmented_image"]), caption=f"Detected {fruit}", width="content")
     st.write(f"Apparently fresh {scores['apparently_fresh']:.1%} · Visible spoilage {scores['visible_spoilage']:.1%}")
-    st.caption(f"Banana detection {result['detection_confidence']:.1%} · {result['processing_time_ms']:.0f} ms")
+    method = result.get("segmentation_method", "YOLO mask")
+    details = [method]
+    if result.get("detection_confidence") is not None:
+        detected = result.get("detector_produce_type") or fruit
+        details.append(f"{detected.capitalize()} detection {result['detection_confidence']:.1%}")
+    if result.get("identity_confidence") is not None:
+        details.append(f"{fruit.capitalize()} identity {result['identity_confidence']:.1%}")
+    details.append(f"{result['processing_time_ms']:.0f} ms")
+    st.caption(" · ".join(details))
 
 
-st.set_page_config(page_title="FreshView", page_icon="🍌", layout="wide")
+st.set_page_config(page_title="FreshView", page_icon="🍎", layout="wide")
 st.title("FreshView")
-st.write("Upload one to three views of the same banana. FreshView assesses each photo and combines the accepted set when every view passes.")
+st.write("Upload one to three views of the same fruit or vegetable. FreshView assesses each photo and combines the accepted set when every view passes.")
+st.caption("Supported foods: apple, banana, bitter melon, cucumber, eggplant, orange, papaya, pineapple, and tomato.")
 if "vision_models" not in st.session_state and "model_error" not in st.session_state:
-    with st.spinner("Loading banana models…"):
+    with st.spinner("Loading produce models…"):
         try:
             st.session_state.vision_models = load_models()
         except ModelLoadError as error:
@@ -71,7 +89,7 @@ elif uploads:
                 st.error(f"View {index} ({upload.name}): {error} Remove or replace this file.")
             else:
                 images.append(image)
-                st.image(image, caption=f"View {index}: {upload.name}", width="stretch")
+                st.image(preview(image), caption=f"View {index}: {upload.name}", width="content")
 
 ready = models is not None and bool(images) and len(images) == len(uploads)
 if st.button("Assess visible condition", disabled=not ready, type="primary", key="assess"):
@@ -90,13 +108,17 @@ if st.button("Assess visible condition", disabled=not ready, type="primary", key
 for column, result in zip(columns, st.session_state.get("view_results", [])):
     with column:
         show_result(result)
-if "view_results" in st.session_state and len(uploads) > 1:
+if "view_results" in st.session_state and uploads:
     combined = combine_results([f.name for f in uploads], st.session_state.view_results)
-    st.markdown("### Combined assessment")
+    if len(uploads) > 1:
+        st.markdown("### Combined assessment")
+    else:
+        st.markdown("### Single-view decision")
     if combined["status"] == "ok":
         assessment = combined["assessment"]
         label = assessment["decision"].replace("_", " ").capitalize()
-        st.write(f"**{label}** · {len(uploads)} views")
+        view_word = "view" if len(uploads) == 1 else "views"
+        st.write(f"**{label}** · {len(uploads)} {view_word}")
         scores = combined["fused"]["fused"]
         st.write(f"Mean scores · Apparently fresh {scores['apparently_fresh']:.1%} · Visible spoilage {scores['visible_spoilage']:.1%}")
         st.caption(f"View disagreement {assessment['disagreement']:.1%} · Provisional uncertainty thresholds")

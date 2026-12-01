@@ -12,10 +12,10 @@ from src.pipeline import load_models
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("images", type=Path, nargs="*", help="One to three photos of the same banana")
+    parser.add_argument("images", type=Path, nargs="*", help="One to three photos of the same fruit or vegetable")
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     args = parser.parse_args()
-    images = args.images or sorted((Path(__file__).parent / "samples/accepted").glob("*.jpg"))
+    images = args.images or sorted((Path(__file__).parent / "examples/kinnaur").glob("*.jpg"))
     if not 1 <= len(images) <= 3:
         parser.error("Supply one to three photo paths or use the samples in the submission ZIP.")
     # Third-party first-run notices belong on stderr; stdout is the JSON artifact.
@@ -26,7 +26,7 @@ def main():
     output = {k: v for k, v in result.items() if k != "per_view"}
     output["views"] = [
         {"filename": Path(v["filename"]).name, "status": v["status"], "probabilities": v["probs"],
-         "error": v.get("error")} for v in result["per_view"]
+         "produce_type": v.get("produce_type"), "source_panel": v.get("source_panel"), "error": v.get("error")} for v in result["per_view"]
     ]
     print(json.dumps(output, indent=2))
 

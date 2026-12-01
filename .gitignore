@@ -19,6 +19,9 @@ data/raw/*
 data/processed/*
 !data/processed/.gitkeep
 *.pt
+!models/banana_condition.pt
+!models/apple_orange_condition.pt
+!models/mixed_produce_condition.pt
 *.pth
 *.onnx
 *.safetensors

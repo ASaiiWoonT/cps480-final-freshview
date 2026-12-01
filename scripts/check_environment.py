@@ -39,7 +39,8 @@ def main():
         config, classes = load_config(), load_config("classes")
         assert config["classifier"]["num_classes"] == len(classes["condition_classes"])
         assert abs(sum(config["dataset"].values()) - 1.0) < 1e-8
-        assert set(classes["supported_produce"]) <= set(classes["recognition_candidates"])
+        from src.classifier import MIXED_FOODS
+        assert set(classes["supported_produce"]) == set(MIXED_FOODS)
         devices = ["cpu"] + (["cuda"] if torch.cuda.is_available() else [])
         if args.require_cuda and "cuda" not in devices:
             raise RuntimeError("CUDA is required but unavailable")

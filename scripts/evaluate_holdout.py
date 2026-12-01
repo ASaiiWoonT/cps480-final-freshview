@@ -35,7 +35,7 @@ def verify_files():
     if identification["confidence_threshold"] != 0.25:
         raise ValueError("The frozen detector uses a confidence threshold of 0.25.")
     classes = load_config("classes")
-    if (classes["supported_produce"] != ["banana"]
+    if ("banana" not in classes["supported_produce"]
             or set(classes["recognition_candidates"]) != {"apple", "banana", "orange", "broccoli", "carrot"}):
         raise ValueError("Use the Day 7 produce categories for the frozen single-view baseline.")
     return {"manifest_sha256": manifest_hash, "classifier_sha256": classifier_hash, "detector_sha256": detector_hash}
@@ -125,7 +125,7 @@ def main():
         pixels = {r["sha256"]: int(r["width"]) * int(r["height"]) for r in csv.DictReader(handle)
                   if r["source"] == "mendeley_banana" and r["valid_image"].lower() == "true"}
     resolution.fit([[pixels[r["sha256"]]] for r in train], [int(r["class_id"]) for r in train])
-    detector, classifier = load_models(args.device)
+    detector, classifier = load_models(args.device, banana_baseline=True)
     if classifier.manifest_sha256 != hashes["manifest_sha256"]:
         raise ValueError("Checkpoint was trained with another manifest.")
     warmup = Image.new("RGB", (640, 640))

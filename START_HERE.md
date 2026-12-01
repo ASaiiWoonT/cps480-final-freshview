@@ -2,55 +2,77 @@
 
 **CPS480 · Sai Woon Tip and Alan Torres · December 1, 2026**
 
-FreshView assesses visible banana condition from one to three photos of the same item. Start with the report for methods and individual contributions. The 25-second recording shows the running app with the three bundled examples.
+FreshView accepts one to three photos of the same item. It identifies the produce, shows its extracted image, and estimates visible spoilage. The app supports apple, banana, bitter melon, cucumber, eggplant, orange, papaya, pineapple, and tomato. Results vary by food and camera setup.
 
-| Open | Contents |
+| Submission material | What it contains |
 | --- | --- |
-| [Provisional report](paper/provisional_report.pdf) | Data, finalized single-view methods, group integration, initial results, limitations, references and contributions |
-| [Recorded demonstration](demo/walkthrough.mp4) | Three actual browser runs: accepted views, conflicting views, and a retake |
-| [Technical briefing](paper/technical_briefing.pdf) | Five presentation slides with the pipeline, held-out outcomes and group contributions |
-| [Held-out results](results/day8/predictions.csv) | Predictions, probabilities, latency and detection status for every test original |
-| [Figures and evaluation](docs/day8.md) | Confusion matrix and full-app outcomes, with denominators and protocol |
-| [Multiview outputs](results/day10/demo_sessions.csv) | Ordered one-, two- and three-view prefixes from 19 TR-6 demo sessions |
+| [Provisional report](paper/provisional_report.pdf) | Methods, results for each food, limitations and named contributions |
+| [Walkthrough](demo/walkthrough.mp4) | Examples from the running app |
+| [Technical briefing](paper/technical_briefing.pdf) | Project scope, results and the multiview experiment |
+| [Training audit](results/mixed_produce/training_sources.csv) | Training counts by checkpoint, dataset, food and condition |
+| [Held-out results](results/mixed_produce/evaluation.json) | Correct decisions, errors, uncertainty and retakes per food |
+| [Individual predictions](results/mixed_produce/predictions.csv) | An auditable row for each of 582 held-out photos |
+| [Apple multiview example](demo/outputs/kinnaur.json) | Scores and exposure-panel coordinates for three orientations of one apple |
+| [TR-6 multiview results](results/day10/demo_sessions.csv) | One-, two- and three-view results for 19 banana sessions |
 
-## Run the code
+## Results by food
 
-Extract the ZIP before launching the app. In the extracted FreshView folder, create a Python 3.12 environment. The commands below use the CPU build verified on Linux. Windows users can create it with `py -3.12 -m venv .venv` and activate with `.\.venv\Scripts\Activate.ps1`. For macOS or NVIDIA setups, use the platform instructions in the [project README](README.md#re-create-the-environment-on-another-machine).
+The full app was evaluated on 582 photos from held-out acquisition dates or sessions. A correct result requires both the food identity and the visible-condition decision to match the source labels. This development benchmark was rerun after correcting a detector handoff.
+
+| Food | Tested | Correct | Wrong | Uncertain | Retake |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Apple | 24 | 18 | 0 | 1 | 5 |
+| Banana | 100 | 85 | 4 | 1 | 10 |
+| Bitter melon | 66 | 61 | 3 | 1 | 1 |
+| Cucumber | 54 | 50 | 0 | 0 | 4 |
+| Eggplant | 45 | 44 | 0 | 0 | 1 |
+| Orange | 47 | 33 | 7 | 2 | 5 |
+| Papaya | 94 | 93 | 0 | 0 | 1 |
+| Pineapple | 71 | 70 | 0 | 1 | 0 |
+| Tomato | 81 | 62 | 1 | 1 | 17 |
+
+CPU and GPU agreed on 581 of 582 photos. For one fresh tomato the GPU detector reported several objects and the CPU run returned a correct condition. The CPU total was 517 correct. Seven of 21 spoiled oranges received a fresh label on both devices. [CPU comparison](results/mixed_produce/cpu_comparison.json)
+
+## Run the project
+
+Extract the ZIP. Open a terminal in its FreshView folder. On Linux, the following commands create a CPU environment. On Windows use `py -3.12 -m venv .venv` and `.\.venv\Scripts\Activate.ps1`. The [README](README.md) covers the NVIDIA installation.
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r requirements.txt
-python -m pip check
 python demo/run_demo.py --device cpu
 python -m streamlit run app/streamlit_app.py
 ```
 
-Once dependencies are installed, the supplied models, demos and held-out evaluation run locally. Open the address printed by Streamlit. Upload all three JPGs from one folder below in ascending filename order, select **Assess visible condition**, and scroll to **Combined assessment**. Select **New assessment** between sets.
+The default command runs three views of the same Kinnaur apple. For one view, run `python demo/run_demo.py --device cpu demo/examples/kinnaur/apple1_1.jpg`. This is the public image that returned `no_produce_detected` when treated as a single very wide photograph. Its nine exposure panels record one orientation. FreshView selects a natural-color panel before detection and records its position. The demo supplies three different orientations. The source assigns ripeness groups; this example checks the pipeline without assigning spoilage ground truth.
 
-| Folder under `demo/samples/` | Expected behavior | What to point out |
-| --- | --- | --- |
-| `accepted/` | Apparently fresh | Three accepted masks and a low mean spoilage score |
-| `uncertain/` | Uncertain | The mean spoilage score is about 0.123, but the spread between views exceeds 0.30 |
-| `retake/` | Request a replacement view | The third detection fails. Successful per-view results remain visible. |
+In Streamlit, upload one to three files, click **Assess visible condition**, and read the final decision below the per-photo scores. Use **New assessment** before changing items. The folders in `demo/samples/` contain three same-session banana sets. For a vegetable demo, upload `demo/examples/spoiled_eggplant.jpg`. The [saved outputs](demo/outputs) include that example and the apple exposure-strip test. Scores describe visible appearance. Food safety and remaining shelf life require other evidence.
 
-The three JSON outputs and screenshots in [demo/outputs](demo/outputs) provide an offline reference. To supply your own inputs at the terminal, append one to three individual filenames to `python demo/run_demo.py --device cpu`. The example images come from capture sessions. Repeated sessions may show the same physical banana.
+## Reproduce the checks
 
-## Verify the results
+The extracted ZIP includes all model weights and every test photo. After installing dependencies, these checks work offline. Allow several minutes for the full CPU evaluation.
 
 ```bash
 python -m pytest -q
+python scripts/audit_training.py
 python scripts/validate_manifest_splits.py
-python scripts/evaluate_holdout.py --device cpu --output results/smoke/reproduced
+python scripts/evaluate_produce.py --device cpu --output results/smoke/produce
+python scripts/evaluate_holdout.py --device cpu --output results/smoke/banana_baseline
 ```
 
-The original Day 8 files are preserved in `results/day8/`. The expected full-app result is 13 correct decisions and two declined spoiled photos out of 15. For the known-banana classifier, it is 15/15 and macro F1 of 1.00. Original pixel count also separated all 15 labels. The evaluation checks model, manifest and test-photo hashes. Replication uses the original-pixel dimensions in the published training inventory for the resolution comparison. Timing depends on hardware.
+## Reproduce training
 
-For full retraining or all 57 TR-6 views, follow the linked [dataset](docs/day3.md) and [training](docs/day5_day6.md) instructions. Then run `python scripts/check_fusion_demo.py`. The ZIP includes nine TR-6 demonstration photos and all 15 Mendeley test originals. The optional apple inventory and background-removal experiments are documented in the report. The runnable classifier supports bananas.
+The mixed-food checkpoint uses RGB photos from Sultana et al. and AgriFreshNET. The apple/orange specialist uses masked crops from the Sultana training partition. The frozen Day 6 model is the banana specialist. Each has a separate validation-based selection record. The image backbone starts from ImageNet weights and the detector starts from COCO segmentation weights. TR-6 banana sessions and Gaikwad's apple strips are demonstration data. Attribution and version details appear in [NOTICES.md](NOTICES.md).
 
-## Contributors and files
+```bash
+python scripts/download_dataset.py all
+python scripts/prepare_dataset.py
+python scripts/prepare_apple_orange.py --device cuda
+python scripts/prepare_agrifresh.py
+python scripts/train_produce.py apple-orange --device cuda
+python scripts/train_produce.py mixed --device cuda
+```
 
-Sai Woon Tip developed the banana data and vision-model branch. Alan Torres developed the apple manifest, background-removal experiment, fusion and uncertainty branch. The combined app keeps per-view results and the group decision. The report details both members’ work. Editable LaTeX sources, the bibliography and both rendered PDFs are in `paper/`. Run Tectonic on either `.tex` source to rebuild it. Third-party credits, modifications and license references appear in [NOTICES.md](NOTICES.md).
-
-The optional background-removal script can be tried in a separate environment with `rembg[cpu]==2.0.67`. Pass an input photo and an output PNG to `python src/preprocessing/background_removal.py`. First use downloads its separate model. The main app has no dependency on this experiment.
+Training replaces the selected local checkpoint of the indicated model. Use a separate checkout when reproducing a training run. CPU training is available through `--device cpu`. The [banana baseline guide](docs/day5_day6.md) covers its original comparison. The [teammate guide](docs/team_member_2_onboarding.md) includes the Windows smoke test.

@@ -14,6 +14,8 @@ SOURCE_URL = "https://files.pythonhosted.org/packages/39/3a/f16e16c11546034d04f8
 SOURCE_HASH = "250a285602bb765ac8942621722d9bd1b00abd810794c6dccc46a30e303b1995"
 MODEL_HASHES = {
     "models/banana_condition.pt": "acf86db1a2eb2bf214066485e0293b1448ee67de84632bf70898005aad2a5a90",
+    "models/apple_orange_condition.pt": "a05ef4cdd18a91d5ff326ddeb72ca5fd2eb42fb54ead663e7745e5bf417d3bc1",
+    "models/mixed_produce_condition.pt": "26b0d502b329e7a270fbd7f252ae97a1c268332223678bb10162273aaf9e3697",
     "models/yolo11n-seg.pt": "55ed65c56c91713d23e8402371c6c49a6fd84f257f7dce452e8d70e41dcbe152",
 }
 
@@ -33,7 +35,7 @@ def files_to_pack():
         for row in csv.DictReader(f):
             original = ROOT / row["source_path"]
             files[row["file"]] = original if original.is_file() else ROOT / row["file"]
-    with (ROOT / "data/manifests/day3_splits.csv").open(newline="") as f:
+    with (ROOT / "data/manifests/agrifresh_splits.csv").open(newline="") as f:
         for row in csv.DictReader(f):
             if row["split"] == "test":
                 files[row["image_path"]] = checked(ROOT / row["image_path"], row["sha256"])

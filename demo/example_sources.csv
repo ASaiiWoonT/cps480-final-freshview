@@ -1,0 +1,5 @@
+example,source,source_member,sha256
+demo/examples/spoiled_eggplant.jpg,AgriFreshNET v1,Processed Data/Rotten eggplant(8-15)/IMG_20251109_112440604_HDR_AE.jpg,2574115fdd7a1ec7811af515df51bac4418edf7071ca3d6866813e48f7b87b55
+demo/examples/kinnaur/apple1_1.jpg,Gaikwad and Kothari v2,Ripeness Grading/day 1/kinnaur/APPLE 1/apple1_1.jpg,37052b9923218ae737ca83cc2c71f42690ceac904219ecdbb69fcb26b5fc4312
+demo/examples/kinnaur/apple1_4.jpg,Gaikwad and Kothari v2,Ripeness Grading/day 1/kinnaur/APPLE 1/apple1_4.jpg,79f29bf5760aa8cd17395e2e0cd24b62178448f6f97680a05d1bc131e0fd61f8
+demo/examples/kinnaur/apple1_7.jpg,Gaikwad and Kothari v2,Ripeness Grading/day 1/kinnaur/APPLE 1/apple1_7.jpg,62c76e6d2592ceec44dc48ce3d27fe22a337e7dea6ece06b261f33f960a5b564

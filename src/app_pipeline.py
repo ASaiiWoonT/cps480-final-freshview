@@ -1,17 +1,19 @@
 """Combine the model-backed views of one produce item."""
 from src.images import read_image
+from src.config import load_config
 from src.multiview import ViewPrediction, fuse_predictions
 from src.pipeline import analyze_image, load_models
 from src.uncertainty import assess
 
 # Team Member 2's provisional demo settings. No paired calibration set is available.
-MAX_PROB_THRESHOLD = 0.70
-DISAGREEMENT_THRESHOLD = 0.30
+_thresholds = load_config()["uncertainty"]
+MAX_PROB_THRESHOLD = _thresholds["confidence_threshold"]
+DISAGREEMENT_THRESHOLD = _thresholds["disagreement_threshold"]
 
 
 def _count_error(count):
     return {"status": "error", "error": "no_upload" if count == 0 else "too_many_views",
-            "message": "Choose one to three photos of the same banana.", "per_view": []}
+            "message": "Choose one to three photos of the same fruit or vegetable.", "per_view": []}
 
 
 def combine_results(names, results):

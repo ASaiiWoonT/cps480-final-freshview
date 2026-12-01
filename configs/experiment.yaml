@@ -22,5 +22,5 @@ multiview:
   maximum_views: 3
   fusion_method: mean
 uncertainty:
-  confidence_threshold: null
-  disagreement_threshold: null
+  confidence_threshold: 0.70
+  disagreement_threshold: 0.30

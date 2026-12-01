@@ -81,7 +81,7 @@ def main():
     parser.add_argument("--device", choices=["auto", "cuda", "cpu"], default="auto")
     parser.add_argument("--image", type=Path, help="Assess one JPEG/PNG instead of evaluating the validation split")
     args = parser.parse_args()
-    detector, classifier = load_models(args.device)
+    detector, classifier = load_models(args.device, banana_baseline=args.image is None)
     if args.image is not None:
         try:
             with args.image.open("rb") as handle:

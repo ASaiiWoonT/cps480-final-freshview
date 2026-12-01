@@ -1,8 +1,6 @@
 \documentclass[aspectratio=169,12pt]{beamer}
 \usepackage{booktabs,graphicx}
-\definecolor{pine}{HTML}{16594D}
-\definecolor{ink}{HTML}{142B32}
-\definecolor{cream}{HTML}{F8F7F1}
+\definecolor{pine}{HTML}{16594D}\definecolor{ink}{HTML}{142B32}\definecolor{cream}{HTML}{F8F7F1}
 \setbeamercolor{normal text}{fg=ink,bg=cream}
 \setbeamercolor{frametitle}{fg=pine}
 \setbeamertemplate{navigation symbols}{}
@@ -13,53 +11,57 @@
 \begin{frame}
 {\small CPS480 \hfill December 1, 2026}\par\vfill
 {\color{pine}\LARGE\bfseries FreshView}\par\medskip
-{\Large Assessing visible banana condition\\from one to three photographs}\par\bigskip
+{\Large Assessing visible condition from one to three photographs}\par\medskip
+Apples, bananas, bitter melons, cucumbers, eggplants, oranges, papayas, pineapples, and tomatoes.\par\bigskip
 {\small Sai Woon Tip \quad and \quad Alan Torres}\par\vfill
 \end{frame}
-\begin{frame}{What happens to an uploaded photo?}
+\begin{frame}{What did the models learn from?}
 \begin{columns}[T]
-\begin{column}{.46\textwidth}
-{\color{pine}\large\bfseries Find the banana}\par\medskip
-YOLO11n-seg selects one supported item and returns its mask and crop. A missed detection triggers a retake.
-\end{column}
-\begin{column}{.48\textwidth}
-{\color{pine}\large\bfseries Score each accepted view}\par\medskip
-ConvNeXt V2 Atto classifies the original RGB photo. For a complete set, FreshView averages the scores and checks for disagreement.
-\end{column}
+\begin{column}{.47\textwidth}{\color{pine}\Large\bfseries 3,105 training images}\par\medskip
+The nine-food model learned from 2,409 AgriFreshNET images and 696 Sultana images. It predicts both identity and visible condition.\end{column}
+\begin{column}{.47\textwidth}{\color{pine}\Large\bfseries One item per view}\par\medskip
+YOLO supplies a mask for recognized produce. A confident learned identity and a foreground mask cover foods outside COCO. Apple/orange and banana specialists support the original fruit workflow.\end{column}
 \end{columns}
-\vfill{\small The app displays the crop so that the user can inspect the detection.}
+\vfill{\small Checkpoint hashes, per-source counts and split manifests are included in the package.}
 \end{frame}
-\begin{frame}{Two spoiled bananas received a retake request}
+\begin{frame}{Held-out results for each food}
 \begin{columns}[c]
-\begin{column}{.52\textwidth}
-\includegraphics[width=\linewidth]{../results/day8/pipeline_outcomes.pdf}
+\begin{column}{.51\textwidth}
+\small\begin{tabular}{lrrr}\toprule Food & Tested & Correct & Wrong\\\midrule
+Apple & 24 & 18 & 0\\
+Banana & 100 & 85 & 4\\
+Bitter melon & 66 & 61 & 3\\
+Cucumber & 54 & 50 & 0\\
+Eggplant & 45 & 44 & 0\\
+Orange & 47 & 33 & 7\\
+Papaya & 94 & 93 & 0\\
+Pineapple & 71 & 70 & 0\\
+Tomato & 81 & 62 & 1\\
+\bottomrule\end{tabular}
 \end{column}
-\begin{column}{.44\textwidth}
-{\color{pine}\LARGE\bfseries 13 of 15}\par
-correct app assessments\par\medskip
-The classifier alone matched all 15 source labels. Pixel count alone also matched all 15. Each class came from one capture session.
+\begin{column}{.45\textwidth}
+{\color{pine}\LARGE\bfseries 516 / 582}\par correct food and condition\par\medskip
+15 wrong decisions, 7 uncertain, and 44 retakes.\par\medskip
+{\small Repeated specimens and camera backgrounds limit generalization to a new kitchen.}
 \end{column}
 \end{columns}
 \end{frame}
-\begin{frame}{Three views can agree, disagree or fail detection}
-\begin{columns}[T]
+\begin{frame}{Why the multiview apple initially failed}
+\begin{columns}[c]
 \begin{column}{.44\textwidth}
-{\color{pine}\LARGE\bfseries 19 sessions}\par\medskip
-\begin{tabular}{lr}
-Condition issued & 9\\Uncertain & 3\\Retake & 7\\
-\end{tabular}\par\medskip
-{\small Descriptive TR-6 demo, three views per session.}
+\includegraphics[width=\linewidth]{kinnaur_panels.jpg}\par\medskip
+{\small One source JPEG contains nine lighting exposures. The app selects a natural-color panel before looking for the apple.}
 \end{column}
 \begin{column}{.50\textwidth}
-{\color{pine}\large\bfseries Try the three demo sets}\par\medskip
-The uncertain example has mean spoilage score 0.123 and a range of 0.321 between views. It crosses the provisional disagreement threshold of 0.30.\par\medskip
-{\small Open the recorded walkthrough or load the accepted, uncertain and retake folders in the app.}
+{\color{pine}\Large\bfseries Three orientations}\par\medskip
+The CPU demo recognized the same Kinnaur apple in all three views. The spoilage scores ranged from 0.18 to 0.71, triggering the disagreement rule. The study supplied ripeness proxies.\par\medskip
+{\small The 19 TR-6 banana sessions produced 14 condition decisions, 2 uncertain results and 3 retakes at three views.}
 \end{column}
 \end{columns}
 \end{frame}
-\begin{frame}{What is ready for the final project?}
-{\color{pine}\large\bfseries Sai Woon Tip}\par Banana curation, grouped split, detector and classifier, single-view evaluation and app integration.\par\bigskip
-{\color{pine}\large\bfseries Alan Torres}\par Background extraction experiment, apple manifest and split checks, multiview fusion, disagreement rules, tests and app adapter.\par\bigskip
-{\small Next experiment: identify individual bananas across views, balance capture conditions, and calibrate abstention on a separate set.}
+\begin{frame}{Contributions and remaining experiment}
+{\color{pine}\large\bfseries Sai Woon Tip}\par Dataset preparation, recognition, segmentation, condition models, per-food evaluation and app integration.\par\bigskip
+{\color{pine}\large\bfseries Alan Torres}\par Background-removal experiment, apple manifest and split checks, multiview fusion, disagreement rules, tests and initial app adapter.\par\bigskip
+{\small Next experiment: collect independently identified same-item views with comparable condition labels across capture days. Evaluate single-view, mean fusion, and fusion with uncertainty on those same items.}
 \end{frame}
 \end{document}

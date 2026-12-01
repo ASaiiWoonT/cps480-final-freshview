@@ -49,7 +49,7 @@ def main():
         parser.error(f"Place the Day 6 checkpoint at {DEFAULT_CHECKPOINT}.")
     if file_sha256(DEFAULT_CHECKPOINT) != reference_run["checkpoint_sha256"]:
         parser.error("The local checkpoint differs from the Day 6 validation record.")
-    detector, classifier = load_models(args.device)
+    detector, classifier = load_models(args.device, banana_baseline=True)
     counts = Counter()
     with (reference / "validation_predictions.csv").open(newline="") as stream:
         for row in csv.DictReader(stream):

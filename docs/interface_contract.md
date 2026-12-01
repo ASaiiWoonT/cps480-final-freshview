@@ -1,6 +1,6 @@
 # FreshView single-photo interface
 
-Load the two models once and reuse them across views. The [Day 5–6 guide](day5_day6.md) explains how to obtain the trained checkpoint. The upload reader accepts JPEG or PNG, applies EXIF orientation and returns a PIL RGB image.
+Load the detector and the condition models once per session. The integrated branch includes the three trained condition checkpoints. The upload reader accepts JPEG or PNG, applies EXIF orientation and returns a PIL RGB image.
 
 ```python
 from src.images import read_image
@@ -17,15 +17,15 @@ def assess_upload(upload):
 
 | Key | Value |
 | --- | --- |
-| `status` | `success` when the detector accepts a single banana and the classifier produces scores |
-| `produce_type`, `detection_confidence` | Detected produce class and detector score when available |
+| `status` | `success` when one supported food has a usable mask and condition scores |
+| `produce_type`, `detection_confidence` | Final food identity and YOLO confidence when available. A GrabCut result has no YOLO score. |
 | `mask`, `crop_box`, `segmented_image` | Full-input-size PIL L mask, PIL crop bounds, and masked RGB crop when extraction succeeds |
 | `condition_probabilities` | On success, a dictionary keyed by `apparently_fresh` and `visible_spoilage`, in that order. Values sum to 1 within floating-point precision. |
 | `processing_time_ms` | Elapsed time for a model-backed call |
 | `error` | Explanation for an unsuccessful call, otherwise `None` |
 
-For a valid view the classifier receives the original RGB photo after a single supported detection. The crop is available for display. For direct evaluation on an already identified banana, `classifier.predict(image)` returns the same two probability keys without running detection.
+The shared model scores ordinary RGB photographs across nine foods. The apple/orange specialist scores a segmented crop, and the banana specialist uses the original view. Results can include `identity_confidence`, `detector_produce_type` and `segmentation_method`. For a recognized nine-exposure apple strip, `source_panel` records the chosen panel and its box in the original image. A strip counts as one uploaded view. Masks and crop boxes use the original upload coordinates. The frozen banana experiment is available through `load_models(banana_baseline=True)`.
 
-`no_produce_detected`, `unsupported_produce`, `multiple_objects` and `segmentation_failed` return a reason and `None` for condition probabilities. Invalid image input yields `invalid_image`. A valid input with missing model instances yields `not_ready`.
+`no_produce_detected`, `unsupported_produce`, `multiple_objects`, `uncertain_produce` and `segmentation_failed` return a reason and `None` for condition probabilities. Invalid image input yields `invalid_image`. A valid input with missing model instances yields `not_ready`.
 
 For 1–3 photos of the same item, keep each view's status with its result. Show any failed view to the user and request another photo as appropriate. Team Member 2 owns the policy for fusion and disagreement. The trained scores have not been calibrated as uncertainty thresholds.

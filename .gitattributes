@@ -1,0 +1,4 @@
+# Split manifests are fingerprinted byte-for-byte in the trained checkpoints.
+data/manifests/*splits.csv -text
+*.csv whitespace=cr-at-eol
+*.pt -text
