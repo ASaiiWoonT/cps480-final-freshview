@@ -87,20 +87,6 @@ if st.button("Assess visible condition", disabled=not ready, type="primary", key
             results.append(result)
     st.session_state.view_results = results
 
-ready = models is not None and bool(images) and len(images) == len(uploads)
-if st.button("Assess visible condition", disabled=not ready, type="primary", key="assess"):
-    detector, classifier = models
-    results = []
-    with st.spinner("Assessing photos…"):
-        for image in images:
-            try:
-                result = analyze_image(image, detector=detector, classifier=classifier)
-            except Exception:
-                logging.exception("Failed to assess a FreshView photo")
-                result = {"status": "processing_failed", "error": "Processing failed for this view. Please retry."}
-            results.append(result)
-    st.session_state.view_results = results
-
 for column, result in zip(columns, st.session_state.get("view_results", [])):
     with column:
         show_result(result)
@@ -153,7 +139,6 @@ st.caption(
 for column, result in zip(columns, st.session_state.get("view_results", [])):
     with column:
         show_result(result)
-if uploads:
-    st.button("New assessment", on_click=new_assessment, key="reset")
+#DELETED FROM HERE
 
 st.caption("FreshView assesses visible appearance. Food safety and shelf life require other information.")
