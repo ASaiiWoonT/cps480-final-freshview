@@ -1,0 +1,62 @@
+{
+  "status": "ok",
+  "produce_type": "banana",
+  "fused": {
+    "fused": {
+      "apparently_fresh": 0.995394210020701,
+      "visible_spoilage": 0.004605768471568202
+    },
+    "per_view": {
+      "view_1": {
+        "apparently_fresh": 0.9968751668930054,
+        "visible_spoilage": 0.003124814247712493
+      },
+      "view_2": {
+        "apparently_fresh": 0.9897848963737488,
+        "visible_spoilage": 0.010215088725090027
+      },
+      "view_3": {
+        "apparently_fresh": 0.9995225667953491,
+        "visible_spoilage": 0.00047740244190208614
+      }
+    },
+    "n_views": 3,
+    "final_label": "apparently_fresh"
+  },
+  "assessment": {
+    "decision": "apparently_fresh",
+    "max_prob": 0.995394210020701,
+    "entropy": 0.029376254382861677,
+    "disagreement": 0.00973768628318794,
+    "message": null
+  },
+  "views": [
+    {
+      "filename": "20250911_101403.jpg",
+      "status": "success",
+      "probabilities": {
+        "apparently_fresh": 0.9968751668930054,
+        "visible_spoilage": 0.003124814247712493
+      },
+      "error": null
+    },
+    {
+      "filename": "20250911_101444.jpg",
+      "status": "success",
+      "probabilities": {
+        "apparently_fresh": 0.9897848963737488,
+        "visible_spoilage": 0.010215088725090027
+      },
+      "error": null
+    },
+    {
+      "filename": "20250911_101511.jpg",
+      "status": "success",
+      "probabilities": {
+        "apparently_fresh": 0.9995225667953491,
+        "visible_spoilage": 0.00047740244190208614
+      },
+      "error": null
+    }
+  ]
+}

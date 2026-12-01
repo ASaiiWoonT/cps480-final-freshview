@@ -2,6 +2,8 @@
 
 Multiview produce identification, segmentation, and visible-condition assessment for CPS480.
 
+The prepared group submission contains a two-page IEEE-format provisional report, a recorded browser demonstration, real example inputs, source code, trained weights and evaluation outputs. For setup, use the [submission guide](START_HERE.md). The combined screen uses the teammates’ fusion and disagreement logic after every submitted view has passed detection.
+
 ## Team Member 2: start here
 
 Repository: [ASaiiWoonT/cps480-final-freshview](https://github.com/ASaiiWoonT/cps480-final-freshview).
@@ -132,7 +134,7 @@ Inspect annotated output in `results/smoke/yolo*`. The confidence threshold of 0
 | `docs/` | Interface agreement, dataset worksheet and verification record |
 | `notebooks/`, `paper/` | Exploration and paper materials |
 
-The app loads both models once per session with `src.pipeline.load_models` and calls `analyze_image` for each view. The [interface contract](docs/interface_contract.md) describes the return values. Multiview fusion and uncertainty thresholds are Team Member 2's integration tasks.
+The app loads both models once per session with `src.pipeline.load_models` and calls `analyze_image` for each view. The [interface contract](docs/interface_contract.md) describes the return values. The combined workflow uses mean probabilities and provisional disagreement thresholds. See the submission guide for three reproducible outcomes.
 
 ## GitHub collaboration
 

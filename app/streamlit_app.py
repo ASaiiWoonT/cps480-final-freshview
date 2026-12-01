@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import streamlit as st
 
+from src.app_pipeline import combine_results
 from src.config import load_config
 from src.images import read_image
 from src.pipeline import ModelLoadError, analyze_image, load_models
@@ -37,7 +38,7 @@ def show_result(result):
 
 st.set_page_config(page_title="FreshView", page_icon="🍌", layout="wide")
 st.title("FreshView")
-st.write("Upload one to three views of the same banana. Each photo receives its own visible-condition result.")
+st.write("Upload one to three views of the same banana. FreshView assesses each photo and combines the accepted set when every view passes.")
 if "vision_models" not in st.session_state and "model_error" not in st.session_state:
     with st.spinner("Loading banana models…"):
         try:
@@ -89,6 +90,20 @@ if st.button("Assess visible condition", disabled=not ready, type="primary", key
 for column, result in zip(columns, st.session_state.get("view_results", [])):
     with column:
         show_result(result)
+if "view_results" in st.session_state and len(uploads) > 1:
+    combined = combine_results([f.name for f in uploads], st.session_state.view_results)
+    st.markdown("### Combined assessment")
+    if combined["status"] == "ok":
+        assessment = combined["assessment"]
+        label = assessment["decision"].replace("_", " ").capitalize()
+        st.write(f"**{label}** · {len(uploads)} views")
+        scores = combined["fused"]["fused"]
+        st.write(f"Mean scores · Apparently fresh {scores['apparently_fresh']:.1%} · Visible spoilage {scores['visible_spoilage']:.1%}")
+        st.caption(f"View disagreement {assessment['disagreement']:.1%} · Provisional uncertainty thresholds")
+        if assessment["message"]:
+            st.info(assessment["message"])
+    else:
+        st.info(combined["message"])
 if uploads:
     st.button("New assessment", on_click=new_assessment, key="reset")
 

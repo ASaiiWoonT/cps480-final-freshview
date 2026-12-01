@@ -1,0 +1,31 @@
+{
+  "status": "error",
+  "error": "no_produce_detected",
+  "message": "Replace the declined view to obtain a combined assessment.",
+  "views": [
+    {
+      "filename": "20250916_164751.jpg",
+      "status": "success",
+      "probabilities": {
+        "apparently_fresh": 0.005348179489374161,
+        "visible_spoilage": 0.9946517944335938
+      },
+      "error": null
+    },
+    {
+      "filename": "20250916_164809.jpg",
+      "status": "success",
+      "probabilities": {
+        "apparently_fresh": 0.005206153728067875,
+        "visible_spoilage": 0.9947938323020935
+      },
+      "error": null
+    },
+    {
+      "filename": "20250916_164841.jpg",
+      "status": "no_produce_detected",
+      "probabilities": null,
+      "error": "No candidate produce detected."
+    }
+  ]
+}

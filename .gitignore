@@ -35,3 +35,7 @@ results/day2/**/previews/
 !.env.example
 .streamlit/secrets.toml
 *.tmp
+
+# Course package and attributed photo examples assembled for offline use
+submission/*.zip
+demo/samples/
