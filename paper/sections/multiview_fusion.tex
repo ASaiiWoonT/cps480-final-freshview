@@ -1,0 +1,29 @@
+\section{Multiview Fusion and Uncertainty}
+
+\subsection{Probability Fusion}
+Given $N \in \{1,2,3\}$ photographs of the same physical produce item, each view $i$
+is independently classified, producing $P_i(y)$ for $y \in \{\text{apparently\_fresh},
+\text{visible\_spoilage}\}$. The fused prediction averages across views:
+\begin{equation}
+P_{\text{multi}}(y) = \frac{1}{N}\sum_{i=1}^{N} P_i(y)
+\end{equation}
+This method was chosen for simplicity and interpretability over learned fusion weights,
+appropriate given the small number of genuine same-item multiview capture groups
+available for evaluation (two groups, of five and ten images respectively; see
+Section~\ref{sec:results}).
+
+\subsection{Uncertainty and Abstention}
+Two signals determine whether the system reports a confident label or abstains:
+the maximum fused class probability $\max_y P_{\text{multi}}(y)$, and the view
+disagreement, defined as the maximum pairwise difference in $P_i(\text{visible\_spoilage})$
+across views. The confidence threshold ($\tau_{\text{prob}} = 0.5$) was selected using
+27 held-out validation images (18 visible-spoilage, 9 apparently-fresh) with a grid search
+maximizing coverage subject to 100\% accuracy among answered items; at this value, every
+validation item was both covered and correctly classified. No genuine multi-image
+validation set was available, so the disagreement threshold ($\tau_{\text{disagree}} = 0.3$)
+is a documented heuristic rather than a calibrated value, and is reported as such.
+
+\subsection{View Selection}
+For the $N$-view comparison conditions, views were assigned deterministically as the
+order in which images appear for a given item in the dataset manifest, fixed prior to
+evaluation to avoid selection bias.

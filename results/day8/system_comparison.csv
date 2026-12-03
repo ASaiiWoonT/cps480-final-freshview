@@ -1,0 +1,4 @@
+system,n_views,accuracy,macro_f1,spoiled_as_fresh_rate,n_items,coverage
+A_single_view,1,1.0,1.0,0.0,13,1.0
+B_multiview_fusion,2-3,1.0,1.0,0.0,2,1.0
+C_multiview_uncertainty,2-3,1.0,1.0,0.0,2,1.0
