@@ -1,0 +1,36 @@
+\subsection{Discussion and Limitations}
+The perfect accuracy obtained by all three systems should not be interpreted as evidence
+that multiview fusion or uncertainty-based abstention improves classification performance.
+With only $n=13$ single-view test items and $n=2$ genuine multiview capture groups, the
+test sets are far too small to distinguish a truly reliable system from one that performed
+well by chance; a single additional misclassification would substantially change every
+reported metric. We report these results as a \emph{feasibility demonstration}: the
+fusion and uncertainty modules are implemented correctly, integrate with the full
+detection-segmentation-classification pipeline, and produce well-formed outputs on real
+photographs, but the available data cannot support a claim about whether multiview
+evidence changes classification accuracy in practice.
+
+A second limitation concerns threshold calibration. The confidence threshold
+$\tau_{\text{prob}}$ was selected from 27 held-out validation images and achieved 100\%
+coverage at 100\% accuracy among covered items — itself a small sample. No genuine
+multiview validation data existed, so the disagreement threshold $\tau_{\text{disagree}}$
+is a documented heuristic rather than an empirically calibrated value, consistent with
+the project's requirement to disclose when thresholds are not validation-derived.
+
+A third limitation is scope: the quantitative System A/B/C comparison in
+Table~\ref{tab:system-comparison} uses the banana test set (Mendeley banana images, with
+capture\_group identifying photographs taken of the same physical banana), since this is
+the only data for which TM1's trained classifier produced real, non-placeholder
+probabilities with grouped multiview identifiers. The separately collected multispectral
+apple ripeness dataset (3{,}231 images, 18 days, 5 varieties; Section~\ref{sec:dataset})
+was used to design and validate the manifest construction, item/view grouping, and split
+logic described in Section~\ref{sec:multiview-dataset}, and to confirm that genuine
+same-item multiview grouping is feasible in principle, but was not run through a
+classifier trained on apples for this comparison. These are two distinct roles — dataset
+engineering feasibility versus classifier evaluation — and should not be conflated as a
+single end-to-end apple experiment.
+
+Future work with a larger set of genuine same-item multiview photographs, ideally
+spanning both classes in meaningful proportion, would be required to determine whether
+probability-averaging fusion and entropy/disagreement-based abstention measurably change
+accuracy, spoiled-as-fresh error rate, or coverage relative to single-view classification.

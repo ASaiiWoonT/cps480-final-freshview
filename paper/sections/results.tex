@@ -1,0 +1,29 @@
+\subsection{Comparative Results}
+Table~\ref{tab:system-comparison} reports accuracy, macro-F1, and the rate of visibly
+spoiled items misclassified as apparently fresh, for the three systems evaluated on the
+same held-out test items. System A (single view) was evaluated on the full test split
+($n=13$ items with a successful pipeline result; 2 of 15 test images failed earlier
+pipeline stages and were excluded). Systems B and C (multiview fusion, with and without
+uncertainty-based abstention) could only be evaluated on items with genuine multiple
+photographs of the same physical specimen; only two such capture groups existed in the
+available data ($n=2$).
+
+\begin{table}[h]
+\centering
+\caption{System comparison on held-out test items.}
+\label{tab:system-comparison}
+\begin{tabular}{lccc}
+\toprule
+System & Accuracy & Macro-F1 & Spoiled-as-fresh rate \\
+\midrule
+A: Single view ($n=13$) & 1.00 & 1.00 & 0.00 \\
+B: Multiview fusion ($n=2$) & 1.00 & 1.00 & 0.00 \\
+C: Multiview + uncertainty ($n=2$) & 1.00 & 1.00 & 0.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All three systems achieved perfect accuracy on their respective evaluation sets. For
+System C, coverage was 1.00 (0 of 2 items triggered abstention), indicating that at the
+calibrated threshold ($\tau_{\text{prob}}=0.5$), both available multiview items were
+classified with sufficient confidence that no abstention occurred.
