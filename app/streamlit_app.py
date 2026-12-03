@@ -75,7 +75,7 @@ elif uploads:
 
 ready = models is not None and bool(images) and len(images) == len(uploads)
 if st.button("Assess visible condition", disabled=not ready, type="primary", key="assess"):
-    detector, classifier = models
+    detector, classifier = load_models(banana_baseline=True)
     results = []
     with st.spinner("Assessing photos…"):
         for image in images:
