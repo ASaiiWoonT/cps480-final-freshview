@@ -1,0 +1,21 @@
+{
+  "apple": {
+    "correct": 18,
+    "tested": 24,
+    "retake": 5,
+    "uncertain": 1
+  },
+  "orange": {
+    "retake": 2,
+    "tested": 24,
+    "correct": 10,
+    "uncertain": 3,
+    "wrong_condition": 8,
+    "wrong_fruit": 1
+  },
+  "banana": {
+    "correct": 13,
+    "tested": 15,
+    "retake": 2
+  }
+}

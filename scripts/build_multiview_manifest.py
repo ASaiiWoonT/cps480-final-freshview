@@ -76,6 +76,9 @@ def split_for(item_id: str) -> str:
 for row in rows:
     row[8] = split_for(row[3])  # fill in the split column (was blank placeholder)
 
+if not rows:
+    raise SystemExit(f"No apple images found under {RAW_ROOT}. Existing manifest was preserved.")
+
 MANIFEST_OUT.parent.mkdir(parents=True, exist_ok=True)
 with open(MANIFEST_OUT, "w", newline="") as f:
     writer = csv.writer(f)

@@ -19,6 +19,9 @@ data/raw/*
 data/processed/*
 !data/processed/.gitkeep
 *.pt
+!models/banana_condition.pt
+!models/apple_orange_condition.pt
+!models/mixed_produce_condition.pt
 *.pth
 *.onnx
 *.safetensors
@@ -35,3 +38,7 @@ results/day2/**/previews/
 !.env.example
 .streamlit/secrets.toml
 *.tmp
+
+# Course package and attributed photo examples assembled for offline use
+submission/*.zip
+demo/samples/

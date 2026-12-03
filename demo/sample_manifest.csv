@@ -1,0 +1,10 @@
+case,session,view_order,file,source_path
+accepted,candidate_20250911_101403,1,demo/samples/accepted/20250911_101403.jpg,data/raw/tr6_banana/TR-6/Classified/Banana/Not_spoiled/sRGB_images/20250911_101403.jpg
+accepted,candidate_20250911_101403,2,demo/samples/accepted/20250911_101444.jpg,data/raw/tr6_banana/TR-6/Classified/Banana/Not_spoiled/sRGB_images/20250911_101444.jpg
+accepted,candidate_20250911_101403,3,demo/samples/accepted/20250911_101511.jpg,data/raw/tr6_banana/TR-6/Classified/Banana/Not_spoiled/sRGB_images/20250911_101511.jpg
+uncertain,candidate_20250915_132239,1,demo/samples/uncertain/20250915_132239.jpg,data/raw/tr6_banana/TR-6/Classified/Banana/Spoiled/sRGB_images/20250915_132239.jpg
+uncertain,candidate_20250915_132239,2,demo/samples/uncertain/20250915_132310.jpg,data/raw/tr6_banana/TR-6/Classified/Banana/Spoiled/sRGB_images/20250915_132310.jpg
+uncertain,candidate_20250915_132239,3,demo/samples/uncertain/20250915_132333.jpg,data/raw/tr6_banana/TR-6/Classified/Banana/Spoiled/sRGB_images/20250915_132333.jpg
+retake,candidate_20250918_085017,1,demo/samples/retake/20250918_085017.jpg,data/raw/tr6_banana/TR-6/Classified/Banana/Spoiled/sRGB_images/20250918_085017.jpg
+retake,candidate_20250918_085017,2,demo/samples/retake/20250918_085042.jpg,data/raw/tr6_banana/TR-6/Classified/Banana/Spoiled/sRGB_images/20250918_085042.jpg
+retake,candidate_20250918_085017,3,demo/samples/retake/20250918_085102.jpg,data/raw/tr6_banana/TR-6/Classified/Banana/Spoiled/sRGB_images/20250918_085102.jpg

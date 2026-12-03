@@ -1,0 +1,75 @@
+{
+  "banana": {
+    "correct": 85,
+    "tested": 100,
+    "retake": 10,
+    "source_spoiled": 65,
+    "spoiled_called_fresh": 4,
+    "wrong_condition": 4,
+    "uncertain": 1
+  },
+  "bitter melon": {
+    "correct": 61,
+    "tested": 66,
+    "source_spoiled": 10,
+    "spoiled_called_fresh": 3,
+    "uncertain": 1,
+    "wrong_condition": 3,
+    "retake": 1
+  },
+  "cucumber": {
+    "correct": 50,
+    "tested": 54,
+    "retake": 4,
+    "source_spoiled": 6,
+    "spoiled_called_fresh": 0
+  },
+  "orange": {
+    "correct": 33,
+    "tested": 47,
+    "retake": 5,
+    "source_spoiled": 21,
+    "spoiled_called_fresh": 7,
+    "uncertain": 2,
+    "wrong_condition": 6,
+    "wrong_fruit": 1
+  },
+  "papaya": {
+    "correct": 93,
+    "tested": 94,
+    "source_spoiled": 54,
+    "spoiled_called_fresh": 0,
+    "retake": 1
+  },
+  "tomato": {
+    "correct": 62,
+    "tested": 81,
+    "retake": 17,
+    "source_spoiled": 36,
+    "spoiled_called_fresh": 1,
+    "wrong_condition": 1,
+    "uncertain": 1
+  },
+  "eggplant": {
+    "correct": 44,
+    "tested": 45,
+    "source_spoiled": 13,
+    "spoiled_called_fresh": 0,
+    "retake": 1
+  },
+  "pineapple": {
+    "correct": 70,
+    "tested": 71,
+    "uncertain": 1,
+    "source_spoiled": 38,
+    "spoiled_called_fresh": 0
+  },
+  "apple": {
+    "correct": 18,
+    "tested": 24,
+    "retake": 5,
+    "source_spoiled": 12,
+    "spoiled_called_fresh": 0,
+    "uncertain": 1
+  }
+}

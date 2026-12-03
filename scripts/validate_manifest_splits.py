@@ -1,6 +1,6 @@
 """
 Validates data/manifests/multiview_manifest.csv:
-1. No item_id appears in more than one split (train/val/test) - prevents data leakage.
+1. No item_id appears in more than one split (train/val/test) (capture-day identifier).
 2. Both condition labels (apparently_fresh, visible_spoilage) appear in every split.
 Run: python scripts\\validate_manifest_splits.py
 """
@@ -22,6 +22,8 @@ with open(MANIFEST, newline="", encoding="utf-8") as f:
         split_label_counts[row["split"]][row["condition_label"]] += 1
 
 errors = []
+if set(split_label_counts) != {"train", "val", "test"}:
+    errors.append("Expected train, val and test partitions.")
 
 # Check 1: no item leaks across splits
 leaked = {item: splits for item, splits in item_to_splits.items() if len(splits) > 1}
@@ -48,4 +50,4 @@ if errors:
         print(f"  - {e}")
     raise SystemExit(1)
 else:
-    print("PASSED: no item leakage, both labels present in every split.")
+    print("PASSED: capture-day item IDs are disjoint and both label proxies appear in every split.")

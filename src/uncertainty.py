@@ -3,7 +3,7 @@ import math
 #max_prob_threshold and disagreement_threshold ARE PLACEHOLDERS
 
 def entropy(probs: dict) -> float:
-    return -sum(p * math.log(p + 1e-12) for p in probs.values() if p > 0)
+    return -sum(p * math.log(p) for p in probs.values() if p > 0)
 
 def view_disagreement(per_view: dict) -> float:
     """Max pairwise difference in P(visible_spoilage) across views."""
@@ -12,7 +12,7 @@ def view_disagreement(per_view: dict) -> float:
 
 def assess(fused: dict, per_view: dict, max_prob_threshold: float, disagreement_threshold: float) -> dict:
     """
-    Thresholds must come from validation data (Day 5 task 5), not be invented here.
+    Apply the supplied thresholds to the fused score and per-view disagreement.
     """
     max_prob = max(fused.values())
     disagreement = view_disagreement(per_view)

@@ -98,7 +98,7 @@ python -m pip check
 
 Use `requirements.txt` for cross-machine setup. The full `requirements-lock.txt` is Team Member 1's Linux/CUDA environment record, not the CPU or macOS install list. Do not replace that lock file with your machine's `pip freeze` output.
 
-Allow time and disk space for the first installation; GPU libraries can take several GB. First use of either pretrained model downloads its weights. The app preview and basic tests do not need those weights or any dataset. Do not copy Team Member 1's `.venv` to your computer.
+Allow time and disk space for the first installation; GPU libraries can take several GB. The repository supplies the three trained condition checkpoints. First use of the detector downloads its weights unless the copy in the submission ZIP is available. The app preview and basic tests do not need those weights or any dataset. Do not copy Team Member 1's `.venv` to your computer.
 
 ## 5. Verify and launch
 
@@ -110,7 +110,7 @@ python -m streamlit run app/streamlit_app.py
 
 Expected results: `Environment passed.`, all current tests passing, and a FreshView page at http://localhost:8501. CPU-only operation is expected; do not add `--require-cuda` unless you deliberately installed and want to verify CUDA.
 
-Follow the [Day 7 branch and model handoff](day7.md#team-member-2). With both models loaded, upload one to three JPEG/PNG photos of the same banana and select **Assess visible condition**. Each view shows a result or retake message. Stop the server with Ctrl+C.
+Follow the [current submission guide](../START_HERE.md). With the models loaded, upload one to three JPEG/PNG photos of the same supported fruit or vegetable and select **Assess visible condition**. Each view shows a result or retake message. Stop the server with Ctrl+C.
 
 For the full Day 1 model check, run separately:
 
@@ -128,19 +128,30 @@ These download the public pretrained models if needed. YOLO uses a blank image b
 | Uploads, previews and per-view results | `app/streamlit_app.py`, `src/images.py` | Working upload-to-result flow |
 | Combine 1–3 views of the same item | `src/multiview.py` | Placeholder |
 | Disagreement and abstention | `src/uncertainty.py` | Placeholder; thresholds not selected |
-| Vision integration boundary | `src/pipeline.py`, `docs/interface_contract.md` | Single-photo detector and trained banana classifier |
+| Vision integration boundary | `src/pipeline.py`, `docs/interface_contract.md` | Single-photo segmentation and condition models |
 | App/fusion/uncertainty tests | `tests/` | Existing preview and single-photo handoff checks |
 | Dataset grouping research | `docs/dataset_sources.md`, `data/manifests/` | Grouped classifier split and 19 three-view demonstration sets |
 
 Team Member 1 owns dataset preparation, identification, segmentation and condition-model training. Coordinate changes to `src/pipeline.py`, `src/images.py`, `configs/`, and shared dependencies with each other.
 
-Read [the interface contract](interface_contract.md) before connecting modules. The supported produce type is banana. Class order is `apparently_fresh` (0), `visible_spoilage` (1). Use synthetic probability vectors in isolated fusion tests. Use the trained checkpoint for photo predictions.
+Read [the interface contract](interface_contract.md) before connecting modules. The app covers nine foods. See the per-food results in the submission guide. Class order is `apparently_fresh` (0), `visible_spoilage` (1). Use synthetic probability vectors in isolated fusion tests. Use the trained checkpoint for photo predictions.
 
 The [Day 3 guide](day3.md) identifies 19 TR-6 demonstration sets. They are suitable for exercising the app, with independent specimen identities still unverified.
 
 ## 7. Share changes and stay in sync
 
 Follow [CONTRIBUTING.md](../CONTRIBUTING.md) for updating your branch, committing, pushing and opening a pull request. Your first meaningful contribution can be a documented multiview feasibility finding; do not change application behavior merely to test Git access.
+
+## Reproduce the Kinnaur apple check on Windows
+
+From the updated integrated `feature/multiview` branch, open PowerShell in the repository root. Both commands use the existing virtual environment directly.
+
+```powershell
+.\.venv\Scripts\python.exe demo/run_demo.py --device cpu demo/examples/kinnaur/apple1_1.jpg
+.\.venv\Scripts\python.exe demo/run_demo.py --device cpu
+```
+
+The first command uses the same file as the Day 1 Kinnaur / APPLE 1 example. The second combines three orientations of that apple. A single JPEG contains nine side-by-side exposures. The shared pipeline selects one low-color-cast panel and passes it to the detector. One strip contributes one condition score. The three condition checkpoints travel with this branch. If a tracked checkpoint is missing locally, `git status --short models` identifies it and `git restore -- models/<missing-file>` restores that individual file. YOLO downloads on first use or is available in the submission ZIP.
 
 ## Troubleshooting
 

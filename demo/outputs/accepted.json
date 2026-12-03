@@ -1,0 +1,68 @@
+{
+  "status": "ok",
+  "produce_type": "banana",
+  "fused": {
+    "fused": {
+      "apparently_fresh": 0.9992139904593854,
+      "visible_spoilage": 0.0007860095406144462
+    },
+    "per_view": {
+      "view_1": {
+        "apparently_fresh": 0.999728133500998,
+        "visible_spoilage": 0.0002718664990020177
+      },
+      "view_2": {
+        "apparently_fresh": 0.9980088079159628,
+        "visible_spoilage": 0.0019911920840371545
+      },
+      "view_3": {
+        "apparently_fresh": 0.9999050299611958,
+        "visible_spoilage": 9.4970038804166e-05
+      }
+    },
+    "n_views": 3,
+    "final_label": "apparently_fresh"
+  },
+  "assessment": {
+    "decision": "apparently_fresh",
+    "max_prob": 0.9992139904593854,
+    "entropy": 0.00640452247478311,
+    "disagreement": 0.0018962220452329885,
+    "message": null
+  },
+  "views": [
+    {
+      "filename": "20250911_101403.jpg",
+      "status": "success",
+      "probabilities": {
+        "apparently_fresh": 0.999728133500998,
+        "visible_spoilage": 0.0002718664990020177
+      },
+      "produce_type": "banana",
+      "source_panel": null,
+      "error": null
+    },
+    {
+      "filename": "20250911_101444.jpg",
+      "status": "success",
+      "probabilities": {
+        "apparently_fresh": 0.9980088079159628,
+        "visible_spoilage": 0.0019911920840371545
+      },
+      "produce_type": "banana",
+      "source_panel": null,
+      "error": null
+    },
+    {
+      "filename": "20250911_101511.jpg",
+      "status": "success",
+      "probabilities": {
+        "apparently_fresh": 0.9999050299611958,
+        "visible_spoilage": 9.4970038804166e-05
+      },
+      "produce_type": "banana",
+      "source_panel": null,
+      "error": null
+    }
+  ]
+}

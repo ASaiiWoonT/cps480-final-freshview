@@ -2,6 +2,8 @@
 
 Multiview produce identification, segmentation, and visible-condition assessment for CPS480.
 
+The prepared group submission contains an IEEE-format provisional report, a recorded browser demonstration, real example inputs, source code, trained weights and evaluation outputs. For setup, use the [submission guide](START_HERE.md). The combined screen uses the teammates’ fusion and disagreement logic after every submitted view has passed detection.
+
 ## Team Member 2: start here
 
 Repository: [ASaiiWoonT/cps480-final-freshview](https://github.com/ASaiiWoonT/cps480-final-freshview).
@@ -34,9 +36,11 @@ See the [Day 4 guide](docs/day4.md) for the one-photo command, teammate API, and
 
 ## Application status
 
-Upload 1–3 JPEG or PNG photos of the same banana and click **Assess visible condition**. Each accepted view shows its crop, condition scores and processing time. A declined view shows a reason and a prompt for another photo. **New assessment** clears all views and results.
+FreshView assesses visible condition for apples, bananas, bitter melons, cucumbers, eggplants, oranges, papayas, pineapples, and tomatoes. The broad classifier was fine-tuned on two labeled datasets. Its [training audit](results/mixed_produce/training_sources.csv) records each food, condition and source. The [submission guide](START_HERE.md) links the end-to-end results.
 
-For assessment on another computer, first copy the trained checkpoint as described in the [model handoff](docs/day5_day6.md#use-the-saved-model). The [Day 7 guide](docs/day7.md) covers the integration tests and the handoff to the multiview branch.
+Upload 1–3 JPEG or PNG photos of the same supported item and click **Assess visible condition**. Each accepted view shows its crop, condition scores and processing time. A declined view shows a reason and a prompt for another photo. **New assessment** clears all views and results.
+
+The integrated branch includes the trained condition checkpoints. Run the example with `python demo/run_demo.py --device cpu`. The [Day 7 guide](docs/day7.md) covers the integration tests and the handoff to the multiview branch.
 
 The model predicts the labels `apparently_fresh` (0) and `visible_spoilage` (1). These describe visible appearance only. Food safety and shelf life are outside the project scope.
 
@@ -106,7 +110,7 @@ python scripts/test_classifier.py --device cpu
 python -m pytest -q
 ```
 
-On a CPU-only machine omit `--require-cuda` and the CUDA commands. First model use downloads public pretrained weights. YOLO weights go into `models/`; Hugging Face and PyTorch caches default to `.cache/` inside this project. Existing cache environment overrides are respected. `--no-pretrained` runs an offline ConvNeXt architecture check, without verifying pretrained weights.
+On a CPU-only machine omit `--require-cuda` and the CUDA commands. A fresh Git clone downloads YOLO on first use. Training and the pretrained backbone smoke test also need the public backbone weights. YOLO weights go into `models/`; Hugging Face and PyTorch caches default to `.cache/` inside this project. Existing cache environment overrides are respected. `--no-pretrained` runs an offline ConvNeXt architecture check, without verifying pretrained weights.
 
 YOLO's default smoke input is a blank synthetic image: it verifies execution, not produce recognition or mask quality. To test a permitted real photo:
 
@@ -114,7 +118,7 @@ YOLO's default smoke input is a blank synthetic image: it verifies execution, no
 python scripts/test_yolo.py --image data/raw/test_produce.jpg
 ```
 
-Inspect annotated output in `results/smoke/yolo*`. The confidence threshold of 0.25 is provisional. No real produce photo or training dataset is bundled.
+Inspect annotated output in `results/smoke/yolo*`. The confidence threshold of 0.25 is provisional. The submission ZIP includes attributed demonstration photos and the held-out test images.
 
 ## Layout and team handoff
 
@@ -126,13 +130,13 @@ Inspect annotated output in `results/smoke/yolo*`. The confidence threshold of 0
 | `configs/` | Class mapping and provisional experiment settings |
 | `data/raw/`, `data/processed/` | Local datasets, excluded from Git |
 | `data/manifests/` | Trackable dataset metadata and split records |
-| `models/` | Downloaded/trained weights, excluded from Git |
+| `models/` | Three course-trained condition checkpoints and the locally downloaded YOLO detector |
 | `results/` | Evaluation outputs; temporary smoke results excluded |
 | `tests/` | Offline image handling, dataset, detector, classifier handoff and app startup checks |
 | `docs/` | Interface agreement, dataset worksheet and verification record |
 | `notebooks/`, `paper/` | Exploration and paper materials |
 
-The app loads both models once per session with `src.pipeline.load_models` and calls `analyze_image` for each view. The [interface contract](docs/interface_contract.md) describes the return values. Multiview fusion and uncertainty thresholds are Team Member 2's integration tasks.
+The app loads the detector and classifiers once per session with `src.pipeline.load_models` and calls `analyze_image` for each view. The [interface contract](docs/interface_contract.md) describes the return values. The combined workflow uses mean probabilities and provisional disagreement thresholds. See the submission guide for three reproducible outcomes.
 
 ## GitHub collaboration
 
@@ -140,7 +144,7 @@ The Day 1 setup is on the shared GitHub repository. Both teammates should clone 
 
 Keep `main` usable and propose changes through feature branches and pull requests as described in [CONTRIBUTING.md](CONTRIBUTING.md). This is the team's proposed workflow; repository protection settings have not been configured by this setup.
 
-Do not upload `.venv/`, `.cache/`, datasets, model weights, credentials or temporary smoke results. Git applies `.gitignore` when selecting new files; GitHub's browser uploader does not apply your local ignore rules. Empty project folders are represented by `.gitkeep` files.
+Do not upload `.venv/`, `.cache/`, bulk datasets, additional model weights, credentials or temporary smoke results. Git applies `.gitignore` when selecting new files; GitHub's browser uploader does not apply your local ignore rules. Empty project folders are represented by `.gitkeep` files.
 
 ## Day 3 prepared data
 

@@ -17,6 +17,7 @@ def main():
     parser.add_argument("--dhash-threshold", type=int, default=4)
     args = parser.parse_args()
     specs = yaml.safe_load((ROOT / "configs/datasets.yaml").read_text())["sources"]
+    specs = {key: specs[key] for key in ("mendeley_banana", "tr6_banana")}
     if args.source != "all":
         specs = {args.source: specs[args.source]}
     name = "banana_inventory" if args.source == "all" else args.source

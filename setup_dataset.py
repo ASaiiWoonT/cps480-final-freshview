@@ -12,14 +12,14 @@ NESTED = ROOT / "data" / "multiview-apples"
 RAW = ROOT / "raw"
 
 # 1. Flatten duplicate nesting if it exists
-if NESTED.exists():
+if (NESTED / "raw").is_dir():
     nested_raw = NESTED / "raw"
     RAW.mkdir(parents=True, exist_ok=True)
     for item in nested_raw.iterdir():
         dest = RAW / item.name
         if not dest.exists():
             shutil.move(str(item), str(dest))
-    shutil.rmtree(ROOT / "data")
+    # Preserve any colliding files and unrelated data in the original tree.
     print("Flattened duplicate nested folder.")
 else:
     print("No duplicate nesting found, skipping flatten step.")
@@ -28,7 +28,7 @@ else:
 candidates = list(RAW.glob("*apples*")) or list(RAW.glob("*Multispectral*"))
 if not candidates:
     print("Could not auto-find the dataset folder under raw/. Contents of raw/:")
-    for p in RAW.iterdir():
+    for p in sorted(RAW.glob("*")):
         print(" -", p.name)
     raise SystemExit(1)
 

@@ -1,0 +1,67 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage{booktabs,graphicx}
+\definecolor{pine}{HTML}{16594D}\definecolor{ink}{HTML}{142B32}\definecolor{cream}{HTML}{F8F7F1}
+\setbeamercolor{normal text}{fg=ink,bg=cream}
+\setbeamercolor{frametitle}{fg=pine}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=9mm,text margin right=9mm}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{footline}{\hspace{9mm}\scriptsize FreshView\hfill CPS480\enspace /\enspace\insertframenumber\hspace{9mm}\vspace{3mm}}
+\begin{document}
+\begin{frame}
+{\small CPS480 \hfill December 1, 2026}\par\vfill
+{\color{pine}\LARGE\bfseries FreshView}\par\medskip
+{\Large Assessing visible condition from one to three photographs}\par\medskip
+Apples, bananas, bitter melons, cucumbers, eggplants, oranges, papayas, pineapples, and tomatoes.\par\bigskip
+{\small Sai Woon Tip \quad and \quad Alan Torres}\par\vfill
+\end{frame}
+\begin{frame}{What did the models learn from?}
+\begin{columns}[T]
+\begin{column}{.47\textwidth}{\color{pine}\Large\bfseries 3,105 training images}\par\medskip
+The nine-food model learned from 2,409 AgriFreshNET images and 696 Sultana images. It predicts both identity and visible condition.\end{column}
+\begin{column}{.47\textwidth}{\color{pine}\Large\bfseries One item per view}\par\medskip
+YOLO supplies a mask for recognized produce. A confident learned identity and a foreground mask cover foods outside COCO. Apple/orange and banana specialists support the original fruit workflow.\end{column}
+\end{columns}
+\vfill{\small Checkpoint hashes, per-source counts and split manifests are included in the package.}
+\end{frame}
+\begin{frame}{Held-out results for each food}
+\begin{columns}[c]
+\begin{column}{.51\textwidth}
+\small\begin{tabular}{lrrr}\toprule Food & Tested & Correct & Wrong\\\midrule
+Apple & 24 & 18 & 0\\
+Banana & 100 & 85 & 4\\
+Bitter melon & 66 & 61 & 3\\
+Cucumber & 54 & 50 & 0\\
+Eggplant & 45 & 44 & 0\\
+Orange & 47 & 33 & 7\\
+Papaya & 94 & 93 & 0\\
+Pineapple & 71 & 70 & 0\\
+Tomato & 81 & 62 & 1\\
+\bottomrule\end{tabular}
+\end{column}
+\begin{column}{.45\textwidth}
+{\color{pine}\LARGE\bfseries 516 / 582}\par correct food and condition\par\medskip
+15 wrong decisions, 7 uncertain, and 44 retakes.\par\medskip
+{\small Repeated specimens and camera backgrounds limit generalization to a new kitchen.}
+\end{column}
+\end{columns}
+\end{frame}
+\begin{frame}{Why the multiview apple initially failed}
+\begin{columns}[c]
+\begin{column}{.44\textwidth}
+\includegraphics[width=\linewidth]{kinnaur_panels.jpg}\par\medskip
+{\small One source JPEG contains nine lighting exposures. The app selects a natural-color panel before looking for the apple.}
+\end{column}
+\begin{column}{.50\textwidth}
+{\color{pine}\Large\bfseries Three orientations}\par\medskip
+The CPU demo recognized the same Kinnaur apple in all three views. The spoilage scores ranged from 0.18 to 0.71, triggering the disagreement rule. The study supplied ripeness proxies.\par\medskip
+{\small The 19 TR-6 banana sessions produced 14 condition decisions, 2 uncertain results and 3 retakes at three views.}
+\end{column}
+\end{columns}
+\end{frame}
+\begin{frame}{Contributions and remaining experiment}
+{\color{pine}\large\bfseries Sai Woon Tip}\par Dataset preparation, recognition, segmentation, condition models, per-food evaluation and app integration.\par\bigskip
+{\color{pine}\large\bfseries Alan Torres}\par Background-removal experiment, apple manifest and split checks, multiview fusion, disagreement rules, tests and initial app adapter.\par\bigskip
+{\small Next experiment: collect independently identified same-item views with comparable condition labels across capture days. Evaluate single-view, mean fusion, and fusion with uncertainty on those same items.}
+\end{frame}
+\end{document}

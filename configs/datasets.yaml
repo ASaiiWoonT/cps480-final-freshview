@@ -1,6 +1,6 @@
 # Versioned public sources selected for Day 2 inspection, not final training approval.
 sources:
-  mendeley_banana:
+  mendeley_banana: &mendeley_v1
     title: Fresh and Rotten Fruits Dataset for Machine-Based Evaluation of Fruit Quality
     version: '1'
     doi: 10.17632/bdd69gyhv8.1
@@ -47,3 +47,24 @@ sources:
         expected_images: 170
     extra_files:
       - TR-6/README.txt
+  mendeley_apple_orange:
+    <<: *mendeley_v1
+    root: data/raw/mendeley_apple_orange
+    produce_type: [apple, orange]
+    labels:
+      Original Image/FreshApple:
+        original_label: FreshApple
+        condition_label: apparently_fresh
+        expected_images: 200
+      Original Image/RottenApple:
+        original_label: RottenApple
+        condition_label: visible_spoilage
+        expected_images: 200
+      Original Image/FreshOrange:
+        original_label: FreshOrange
+        condition_label: apparently_fresh
+        expected_images: 200
+      Original Image/RottenOrange:
+        original_label: RottenOrange
+        condition_label: visible_spoilage
+        expected_images: 200

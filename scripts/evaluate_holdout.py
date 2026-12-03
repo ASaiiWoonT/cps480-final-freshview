@@ -1,5 +1,6 @@
 """Evaluate the frozen Day 6 single-view baseline on the Day 3 test partition."""
 import argparse
+import csv
 from collections import Counter
 import json
 from pathlib import Path
@@ -11,7 +12,7 @@ import numpy as np
 from PIL import Image
 from sklearn.tree import DecisionTreeClassifier
 
-from scripts.evaluate import area, metrics
+from scripts.evaluate import metrics
 from scripts.plot_holdout import save_figures
 from scripts.train import MANIFEST, split_rows
 from src.classifier import DEFAULT_CHECKPOINT
@@ -34,7 +35,7 @@ def verify_files():
     if identification["confidence_threshold"] != 0.25:
         raise ValueError("The frozen detector uses a confidence threshold of 0.25.")
     classes = load_config("classes")
-    if (classes["supported_produce"] != ["banana"]
+    if ("banana" not in classes["supported_produce"]
             or set(classes["recognition_candidates"]) != {"apple", "banana", "orange", "broccoli", "carrot"}):
         raise ValueError("Use the Day 7 produce categories for the frozen single-view baseline.")
     return {"manifest_sha256": manifest_hash, "classifier_sha256": classifier_hash, "detector_sha256": detector_hash}
@@ -120,8 +121,11 @@ def main():
     train = [r for r in rows if r["split"] == "train"]
     test = [r for r in rows if r["split"] == "test"]
     resolution = DecisionTreeClassifier(max_depth=1, random_state=42)
-    resolution.fit([area(r) for r in train], [int(r["class_id"]) for r in train])
-    detector, classifier = load_models(args.device)
+    with (ROOT / "data/manifests/banana_inventory.csv").open(newline="") as handle:
+        pixels = {r["sha256"]: int(r["width"]) * int(r["height"]) for r in csv.DictReader(handle)
+                  if r["source"] == "mendeley_banana" and r["valid_image"].lower() == "true"}
+    resolution.fit([[pixels[r["sha256"]]] for r in train], [int(r["class_id"]) for r in train])
+    detector, classifier = load_models(args.device, banana_baseline=True)
     if classifier.manifest_sha256 != hashes["manifest_sha256"]:
         raise ValueError("Checkpoint was trained with another manifest.")
     warmup = Image.new("RGB", (640, 640))

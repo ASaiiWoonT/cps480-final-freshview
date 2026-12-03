@@ -1,0 +1,38 @@
+{
+  "status": "ok",
+  "produce_type": "eggplant",
+  "fused": {
+    "fused": {
+      "apparently_fresh": 1.5633778163825326e-05,
+      "visible_spoilage": 0.9999843662218362
+    },
+    "per_view": {
+      "view_1": {
+        "apparently_fresh": 1.5633778163825326e-05,
+        "visible_spoilage": 0.9999843662218362
+      }
+    },
+    "n_views": 1,
+    "final_label": "visible_spoilage"
+  },
+  "assessment": {
+    "decision": "visible_spoilage",
+    "max_prob": 0.9999843662218362,
+    "entropy": 0.00018863824450264955,
+    "disagreement": 0.0,
+    "message": null
+  },
+  "views": [
+    {
+      "filename": "spoiled_eggplant.jpg",
+      "status": "success",
+      "probabilities": {
+        "apparently_fresh": 1.5633778163825326e-05,
+        "visible_spoilage": 0.9999843662218362
+      },
+      "produce_type": "eggplant",
+      "source_panel": null,
+      "error": null
+    }
+  ]
+}

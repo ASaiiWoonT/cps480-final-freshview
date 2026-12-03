@@ -42,7 +42,7 @@ def split_rows():
     return rows
 
 
-class BananaImages(Dataset):
+class ProduceImages(Dataset):
     def __init__(self, rows, settings, training=False):
         self.rows, self.settings, self.training = rows, settings, training
 
@@ -106,9 +106,9 @@ def main():
                 model.stages[-1].requires_grad_(True)
             optimizer = torch.optim.AdamW((p for p in model.parameters() if p.requires_grad),
                                           lr=spec["learning_rate"], weight_decay=0.01)
-            batches = DataLoader(BananaImages(train, settings, True), batch_size=spec["batch_size"],
+            batches = DataLoader(ProduceImages(train, settings, True), batch_size=spec["batch_size"],
                                  shuffle=True, generator=torch.Generator().manual_seed(seed))
-            validation_batches = DataLoader(BananaImages(val, settings), batch_size=spec["batch_size"])
+            validation_batches = DataLoader(ProduceImages(val, settings), batch_size=spec["batch_size"])
             for epoch in range(1, spec["epochs"] + 1):
                 model.eval()
                 model.head.train()

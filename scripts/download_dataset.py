@@ -1,4 +1,4 @@
-"""Download only the reviewed banana folders from versioned public ZIP archives."""
+"""Download the selected produce folders from versioned public ZIP archives."""
 import argparse
 import hashlib
 import json
@@ -66,10 +66,11 @@ def download(source_name, list_only=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", choices=["mendeley_banana", "tr6_banana", "all"])
+    sources = list(yaml.safe_load((ROOT / "configs/datasets.yaml").read_text())["sources"])
+    parser.add_argument("source", choices=[*sources, "all"])
     parser.add_argument("--list-only", action="store_true", help="Validate archive inventory without downloading images")
     args = parser.parse_args()
-    for source in (["mendeley_banana", "tr6_banana"] if args.source == "all" else [args.source]):
+    for source in (sources if args.source == "all" else [args.source]):
         download(source, args.list_only)
 
 
