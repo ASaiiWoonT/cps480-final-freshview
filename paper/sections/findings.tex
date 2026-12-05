@@ -1,0 +1,59 @@
+\section{Results and Discussion}
+\subsection{End-to-end decisions across nine foods}
+Table~\ref{tab:food} reports the GPU development benchmark using one uploaded photo per trial. The 531 issued labels give coverage of 91.2\%. Of those labels, 516 (97.2\%) matched both the food and condition. Over all submissions the correct fraction is 88.7\%. The other 51 photos consist of seven successful extractions with ambiguous condition and 44 retakes. Of 15 wrong decisions, 14 had the right identity and wrong condition. One had the wrong identity. All 15 returned a fresh label for a source-labeled spoiled example, giving 15 of 255 spoiled photographs this outcome.
+
+\begin{table}[ht]\centering
+\caption{GPU outcomes on all 582 single-view submissions}\label{tab:food}
+\small\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrr}\toprule
+Food & Tested & Correct & Wrong & Uncertain & Retake\\\midrule
+Apple & 24 & 18 & 0 & 1 & 5\\
+Banana & 100 & 85 & 4 & 1 & 10\\
+Bitter melon & 66 & 61 & 3 & 1 & 1\\
+Cucumber & 54 & 50 & 0 & 0 & 4\\
+Eggplant & 45 & 44 & 0 & 0 & 1\\
+Orange & 47 & 33 & 7 & 2 & 5\\
+Papaya & 94 & 93 & 0 & 0 & 1\\
+Pineapple & 71 & 70 & 0 & 1 & 0\\
+Tomato & 81 & 62 & 1 & 1 & 17\\\midrule
+Total & 582 & 516 & 15 & 7 & 44\\\bottomrule\end{tabular}
+\end{table}
+
+Oranges contributed seven false-fresh decisions among 21 spoiled orange photos. Tomatoes drove a different failure mode: 17 of 81 required another photo. Papaya yielded 93 correct labels in 94 trials. Counts within foods vary widely, so the pooled percentage weights foods by their sample counts. A single accuracy figure would obscure both the cost of repeat photography for tomatoes and the frequency of false reassurance for spoiled oranges.
+
+\begin{figure}[ht]\centering
+\begin{tabular}{cc}
+\footnotesize Uploaded photograph & \footnotesize Extracted object\\
+\includegraphics[height=.68in]{figures/eggplant-input.jpg} &
+\includegraphics[width=.43\columnwidth]{figures/eggplant-crop.jpg}\\
+\includegraphics[height=.68in]{figures/orange-input.jpg} &
+\includegraphics[height=.68in]{figures/orange-crop.jpg}
+\end{tabular}
+\caption{Two held-out items labeled spoiled. GrabCut isolated the eggplant (top), and FreshView returned visible spoilage. YOLO isolated the orange (bottom), which FreshView called apparently fresh. Images adapted from AgriFreshNET and Sultana~\cite{agrifresh,sultana2022freshrotten}.}\label{fig:crop}
+\end{figure}
+
+The two routes in Fig.~\ref{fig:crop} help localize errors. Across the test set, 315 photos reached condition assessment with a YOLO mask and 223 with a GrabCut region. These route counts follow the pipeline's selection rules. They cannot isolate a causal effect of one mask method because the two routes receive different photographs. Pixel-level reference masks were unavailable. Inspecting the crop makes gross extraction failures visible to the user, while a well-centered crop gives no guarantee that the classifier picked up the relevant texture.
+
+CPU and GPU agreed on 581 of 582 final decisions. A fresh tomato produced multiple candidate objects on the GPU and one usable result on the CPU. The latter run returned 517 correct labels and 43 retakes. This difference affects a discrete gate and propagates to the complete assessment. Both device-specific benchmarks retain every input. In development, an earlier handoff also rejected some bitter melons at the broccoli candidate stage. After checking examples on validation data, we revised the crop-confirmation rule and reran the test photographs. These numbers therefore describe a development benchmark with test-set feedback. A separate probe used 16 broccoli and carrot crops from COCO128. Fifteen triggered a retake, but one broccoli crop was labeled orange with visible spoilage. A supported-food prediction can therefore appear on an unsupported item.
+
+\subsection{Comparing policies on the same sessions}
+Figure~\ref{fig:compare} uses exactly the same nine source-fresh and ten source-spoiled TR-6 sessions in each row. System A issued 19 labels, 16 matching the source. With three views, B issued 16 labels and 14 matched. C issued 14 labels and 13 matched, equivalent to 73.7\% coverage and 92.9\% agreement among answers. Relative to B on the same three views, C withheld two further decisions: one that had agreed with the source and one that had called a spoiled banana fresh. With two views, it withheld two of B's three false-fresh labels and retained all 15 correct ones. These are observable outcomes for the selected sessions. The sample has too few independently identified items to establish an accuracy improvement for multiview assessment.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=\columnwidth]{figures/session_outcomes.pdf}
+\caption{Counts across the same 19 TR-6 sessions. A takes the first view, B averages scores, and C also checks confidence and disagreement. A retake retains its place in the denominator.}\label{fig:compare}
+\end{figure}
+
+The Kinnaur apple illustrates why the mean alone may be uninformative. The original $17280\times1080$ strip produced no candidate when treated as a single scene. Panel 4 of 9 gave a usable exposure for each of three different orientations. Their spoilage scores were 18.1\%, 70.6\% and 33.2\% (Fig.~\ref{fig:apple}). Their average favored fresh at 59.4\%, below the confidence cutoff, and their range of 52.5 percentage points also exceeded the disagreement cutoff. The final result was uncertain. Capture-day ripeness is a proxy here, so this example checks the decision path without assigning a spoilage ground truth.
+
+\begin{figure}[ht]\centering
+\includegraphics[height=.70in]{figures/apple-1-crop.jpg}\quad
+\includegraphics[height=.70in]{figures/apple-4-crop.jpg}\quad
+\includegraphics[height=.70in]{figures/apple-7-crop.jpg}
+\caption{Three orientations of one apple after exposure selection and segmentation. The middle view received the highest spoilage score. Images adapted from Gaikwad and Kothari~\cite{gaikwad}.}\label{fig:apple}
+\end{figure}
+
+\subsection{What the baselines reveal}
+The frozen banana classifier matched all 15 held-out Sultana condition labels. Requiring detection returned 13 correct labels and two retakes. A decision tree using only original image area also separated all 15 labels after fitting on the training split. This is direct evidence of an acquisition shortcut available in that small benchmark. It does not establish that the trained network used that feature. Likewise, grouping these photographs by their two capture sessions cannot establish several views of the same fruit. We excluded this grouping from the policy comparison.
+
+The 582-photo benchmark and the 19-session demonstration answer complementary questions. A pooled multiview accuracy over all nine foods would require independent item identities and comparable condition labels across views for those foods. The present archive supplies neither. The nine-food test draws on sources also used in fine-tuning, and fixed backgrounds or repeated specimens may inflate performance. The reported error counts and the saved per-view evidence make it possible to identify which claims can be retested with a newly collected dataset.

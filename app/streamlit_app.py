@@ -1,5 +1,4 @@
 """Assess each uploaded view with the shared FreshView vision pipeline."""
-import logging
 from pathlib import Path
 import sys
 
@@ -7,10 +6,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import streamlit as st
 
-from src.app_pipeline import combine_results
+from src.app_pipeline import assess_view, combine_results
 from src.config import load_config
 from src.images import read_image
-from src.pipeline import ModelLoadError, analyze_image, load_models
+from src.pipeline import ModelLoadError, load_models
 
 
 def clear_results():
@@ -93,28 +92,14 @@ elif uploads:
 
 ready = models is not None and bool(images) and len(images) == len(uploads)
 if st.button("Assess visible condition", disabled=not ready, type="primary", key="assess"):
-    detector, classifier = load_models(banana_baseline=True)
-    results = []
     with st.spinner("Assessing photos…"):
-        for image in images:
-            try:
-                result = analyze_image(image, detector=detector, classifier=classifier)
-            except Exception:
-                logging.exception("Failed to assess a FreshView photo")
-                result = {"status": "processing_failed", "error": "Processing failed for this view. Please retry."}
-            results.append(result)
-    st.session_state.view_results = results
+        st.session_state.view_results = [assess_view(image, models) for image in images]
 
-for column, result in zip(columns, st.session_state.get("view_results", [])):
-    with column:
-        show_result(result)
 for column, result in zip(columns, st.session_state.get("view_results", [])):
     with column:
         show_result(result)
 
 if "view_results" in st.session_state and uploads:
-    from src.app_pipeline import combine_results
-
     combined = combine_results([f.name for f in uploads], st.session_state.view_results)
     if len(uploads) > 1:
         st.markdown("### Combined assessment")

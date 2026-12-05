@@ -7,7 +7,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.app_pipeline import run_multiview_pipeline
-from src.pipeline import load_models
+from src.pipeline import ModelLoadError, load_models
 
 
 def main():
@@ -20,8 +20,14 @@ def main():
         parser.error("Supply one to three photo paths or use the samples in the submission ZIP.")
     # Third-party first-run notices belong on stderr; stdout is the JSON artifact.
     with redirect_stdout(sys.stderr), ExitStack() as stack:
-        models = load_models(args.device)
-        files = [stack.enter_context(p.open("rb")) for p in images]
+        try:
+            files = [stack.enter_context(path.open("rb")) for path in images]
+        except OSError as error:
+            parser.error(f"Cannot open photo {error.filename}: {error.strerror}")
+        try:
+            models = load_models(args.device)
+        except ModelLoadError as error:
+            parser.exit(1, f"{error}\n")
         result = run_multiview_pipeline(files, models=models)
     output = {k: v for k, v in result.items() if k != "per_view"}
     output["views"] = [

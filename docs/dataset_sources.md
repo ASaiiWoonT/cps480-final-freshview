@@ -10,7 +10,7 @@ The TR-6 banana sessions and the Gaikwad and Kothari Kinnaur apple strips exerci
 
 ### Out-of-scope probes
 
-The app also declined all 16 broccoli and carrot crops in a small open-set smoke check. These examples were drawn from the Ultralytics COCO128 sample. For class indices 50 and 51, we expanded each annotated box by a factor of 1.12 about its center and kept crops with both dimensions above 40 pixels. The [probe results](../results/mixed_produce/out_of_scope.csv) retain the class index, COCO image ID and annotation row. These examples did not contribute to the condition checkpoints. [COCO128](https://docs.ultralytics.com/datasets/detect/coco128/)
+The released GPU pipeline declined 15 of 16 broccoli and carrot crops from COCO128. It identified one broccoli crop as an orange with visible spoilage. The probe takes the recorded zero-based annotation rows for COCO classes 50 and 51, expands each box by 12%, clips it to the image and truncates coordinates to whole pixels. The classifier receives the RGB crop directly. The sample covers two outside classes. [Per-crop results](../results/mixed_produce/out_of_scope.csv) · [Probe script](../scripts/check_open_set.py) · [COCO128](https://docs.ultralytics.com/datasets/detect/coco128/)
 
 ## Original Day 2 selection
 
@@ -21,7 +21,7 @@ Reviewed November 25, 2026. Banana is selected for initial development. These ar
 | [Fresh and Rotten Fruits — Mendeley](https://data.mendeley.com/datasets/bdd69gyhv8/1) | V1; DOI `10.17632/bdd69gyhv8.1`; CC BY 4.0 | Original archive: 200 FreshBanana + 200 RottenBanana | Single-view development candidate, pending item/repeat and multi-object review |
 | [TriModal Ripeness 6 — Figshare](https://doi.org/10.6084/m9.figshare.30783827.v1) | V1; CC BY 4.0 | Classified banana RGB: 153 Not_spoiled + 170 Spoiled | Multiview demonstration candidate; independent-item evaluation not yet justified |
 
-Mendeley's publisher describes expert-assisted labels and separate original/augmented archives. Only originals were selected to avoid importing pre-generated augmentations into evaluation. Authors: Nusrat Sultana, Musfika Jahan and Mohammad Shorif Uddin. [Source record](https://data.mendeley.com/datasets/bdd69gyhv8/1)
+Mendeley's publisher describes expert-assisted labels and separate original/augmented archives. Only originals were selected to avoid importing pre-generated augmentations into evaluation. Nusrat Sultana published the dataset. Musfika Jahan and Mohammad Shorif Uddin coauthored the companion article. [Source record](https://data.mendeley.com/datasets/bdd69gyhv8/1)
 
 TR-6 describes repeated visual, thermal and sensor acquisition. We selected classified RGB only, excluding thermal data, gas readings and the parallel Normal tree. Authors: T Bagyammal, Yogini Aishwaryaa P T S, Krishna Deepak and Devika Unnikrishnan. Its versioned metadata records CC BY 4.0. [Source metadata](https://api.figshare.com/v2/articles/30783827/versions/1)
 

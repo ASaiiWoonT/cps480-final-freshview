@@ -1,0 +1,37 @@
+\section{Methodology}
+\subsection{Labels, sources and partitions}
+We define two conditions for each of nine foods: apparently fresh and visible spoilage. Table~\ref{tab:sources} records the training, validation and test partitions of the broad classifier. The Sultana source contributes apples, bananas and oranges. AgriFreshNET contributes all studied foods except apples. Banana and orange therefore occur in both sources. We reserved validation data for model selection and used the held-out dates or sessions for end-to-end assessment.
+
+\begin{table}[ht]\centering
+\caption{Photos used by the nine-food classifier}\label{tab:sources}
+\begin{tabular}{lrrr}\toprule Source & Train & Validation & Test\\\midrule
+AgriFreshNET & 2,409 & 480 & 519\\
+Sultana et al. & 696 & 95 & 63\\\midrule
+Total & 3,105 & 575 & 582\\\bottomrule\end{tabular}
+\end{table}
+
+For the Sultana banana baseline we retained 180 single-item photographs across eight capture sessions, split into 129 training, 36 validation and 15 test images. For the apple/orange extension we screened 800 original photographs. Images with the same capture date stayed together. Byte-identical copies and close cross-split perceptual matches were screened, then 12 images per food and condition were selected from the test day before detection. A missing object at inference therefore remains a test outcome. The specialist training set contains only those training images for which a usable crop was available.
+
+For AgriFreshNET we selected timestamped original camera or messaging filenames from the published processed archive. We omitted semi-fresh categories and pre-generated augmentations and removed exact decoded-pixel duplicates. We assigned dates to partitions and excluded cross-partition pairs with 64-bit difference hashes within Hamming distance four. A capture group identifies a date or session within a source. A vendor, camera, backdrop or physical specimen can recur across dates. The release records filenames, hashes and split membership so that a change in the data can be distinguished from a change in inference code.
+
+\subsection{Model training and per-view inference}
+We pad each RGB classifier input to $224\times224$, preserve aspect ratio and normalize its channels with the pretrained backbone statistics. Let $p_{fc}$ denote the softmax probability of the joint class for food $f$ and condition $c$. For the broad model, $K=18$ classes share one output head. With $n_k$ training images in class $k$ and $N$ overall, we use inverse-frequency weights $w_k=N/(Kn_k)$. For a batch $\mathcal{B}$ with labels $y_j$, the optimized loss is
+\begin{equation}
+\mathcal{L}=-\frac{\sum_{j\in\mathcal{B}}w_{y_j}\log p_{y_j}(x_j)}
+{\sum_{j\in\mathcal{B}}w_{y_j}} .
+\end{equation}
+AdamW~\cite{adamw} updates the last backbone stage and head for ten epochs with learning rate $10^{-4}$, batch size 16, random horizontal flips during training and seed 42. Validation macro F1 averages the per-class F1 scores equally. Epochs 8 and 10 tied at 0.99277. Epoch 10 had the lower validation loss (0.02254) and supplied the released weights. The banana specialist uses 129 whole training images. The apple/orange specialist uses 348 masked training crops and selected epoch 4 on 50 validation crops.
+
+At inference, the reader validates a JPEG or PNG, applies EXIF orientation and converts it to RGB. It accepts one to three uploads of up to 10 MB and 20 megapixels per file. For a recognized nine-exposure apple strip, a dark reference and strip geometry identify the format. From the remaining sufficiently bright panels, we select the one with the smallest relative spread of mean RGB channels. All panels within a file represent one orientation. YOLO11n-seg uses input size 640 and a confidence threshold of 0.25. Multiple produce candidates trigger a retake. An accepted mask yields a bounding box and a crop with a neutral background.
+
+On an ordinary photograph the broad model calculates $p_f=\sum_c p_{fc}$ on the original image. A proposed identity requires $p_f\geq0.85$. A COCO-only candidate additionally requires the same identity to pass this threshold on its masked crop. With no detected candidate and no dominant blocking object, a confident proposal can use a GrabCut mask with one dominant connected component. Low foreground detail, implausible area or several substantial components lead to a retake. The accepted conditional scores are $q(c\mid f)=p_{fc}/p_f$. The app displays the crop with these scores. For segmented apples and eligible lower-confidence cases, the apple/orange specialist scores the masked crop and requires at least 0.70 identity confidence, or the banana specialist scores the original image when the detector identifies banana. The returned evidence records the route and the scores available on that route.
+
+\subsection{Multiview policies and units of evaluation}
+For $m$ accepted views with consistent food identities we average the two condition scores. Let $s_i$ be the spoilage score for view $i$. The mean score and disagreement are
+\begin{equation}
+\bar{s}=m^{-1}\sum_{i=1}^{m}s_i,\qquad
+d=\max_i s_i-\min_i s_i .
+\end{equation}
+System A takes the first view's leading label. System B takes the leading mean label over the first two or all three views. System C uses B's mean and returns uncertain when $\max(\bar{s},1-\bar{s})<0.70$ or $d>0.30$. These cutoffs are provisional. The group comparison uses the deployed thresholds. Failed views trigger a retake before fusion, and mismatched food identities prevent a combined label. In the deployed app the uncertainty check also applies to a single view, for which $d=0$.
+
+For single images, correctness requires matching both identity and condition. For the TR-6 experiment we use the 19 reviewed banana sessions and compare the chosen condition to the source folder label. The ordering was fixed before scoring. The first view, the first two, and all three views form nested sets for each session. We keep a failed session in the denominator of every applicable policy. Coverage is the fraction with a condition label. Conditional accuracy is the fraction of those labels that agree with the source. We also report the absolute number of spoiled items called fresh. Session identity across days is unknown, so repeated measures on one fruit cannot be ruled out.

@@ -1,23 +1,17 @@
-"""
-scripts/manual_edge_case_checklist.py — prints the test matrix to work through by hand
-against the running Streamlit app. Not automated (UI testing), but ensures nothing is
-skipped under time pressure.
-"""
+"""Print browser checks for a release of the FreshView app."""
 CASES = [
-    ("No file uploaded, click Analyze", "Should show a clear message, not crash"),
-    ("1 valid image", "Full result shown, no per-view disagreement possible (n=1)"),
-    ("2 valid images, same item", "Fused result + per-view breakdown shown"),
-    ("3 valid images, same item", "Fused result + per-view breakdown shown"),
-    ("Non-image file (e.g. .txt renamed to .jpg)", "Clean 'invalid image' message"),
-    ("Extremely large image (>20MB)", "Either processes or fails cleanly, no freeze"),
-    ("Blank/corrupt image file", "Clean 'invalid image' message"),
-    ("3 images of clearly different items", "Mismatched produce type error shown"),
-    ("Produce type outside supported set (if testable)", "Unsupported produce message"),
-    ("Two images that strongly disagree (if using mock, rerun until one appears)",
-     "'uncertain' decision shown with guidance message"),
+    ("Empty uploader", "Assess visible condition is disabled."),
+    ("One Kinnaur strip", "One apple crop, one view, panel 4 of 9."),
+    ("Two accepted banana views", "Two crops and a combined condition."),
+    ("Three Kinnaur orientations", "Three apple crops and an uncertain combined decision."),
+    ("Retake sample set", "Accepted views remain visible and a replacement is requested."),
+    ("Apple and eggplant", "Each crop is visible and the app asks for photos of the same item."),
+    ("Four photos", "Remove an extra file before assessment."),
+    ("Damaged JPEG or oversized photo", "The app reports the input problem."),
+    ("New assessment", "The files and results clear and the assess button is disabled."),
 ]
 
+
 if __name__ == "__main__":
-    print("Manual edge-case checklist — work through each row against the running app:\n")
-    for i, (case, expected) in enumerate(CASES, 1):
-        print(f"{i}. {case}\n   Expected: {expected}\n")
+    for case, expected in CASES:
+        print(f"{case}: {expected}")

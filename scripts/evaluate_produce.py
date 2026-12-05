@@ -43,6 +43,8 @@ def main():
             with path.open("rb") as stream:
                 result = run_multiview_pipeline([stream], models=models)
             view = result["per_view"][0]
+            if view["status"] == "processing_failed":
+                raise RuntimeError(f"Inference failed on {path}; evaluation is incomplete")
             decision = result.get("assessment", {}).get("decision", "")
             fruit = record.get("produce_type") or "banana"
             if not decision:

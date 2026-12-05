@@ -2,3 +2,5 @@
 data/manifests/*splits.csv -text
 *.csv whitespace=cr-at-eol
 *.pt -text
+*.jpg -text
+*.tar.gz -text

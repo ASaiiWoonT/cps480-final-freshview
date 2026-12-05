@@ -19,6 +19,7 @@ data/raw/*
 data/processed/*
 !data/processed/.gitkeep
 *.pt
+!models/yolo11n-seg.pt
 !models/banana_condition.pt
 !models/apple_orange_condition.pt
 !models/mixed_produce_condition.pt
@@ -41,4 +42,10 @@ results/day2/**/previews/
 
 # Course package and attributed photo examples assembled for offline use
 submission/*.zip
-demo/samples/
+data/multiview-apples/
+data/predictions/
+# TeX build intermediates
+*.aux
+*.bbl
+*.blg
+*.synctex.gz

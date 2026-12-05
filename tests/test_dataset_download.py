@@ -104,3 +104,18 @@ def test_archive_and_destination_symlinks_are_rejected(tmp_path):
     (root / "out").symlink_to(external, target_is_directory=True)
     with pytest.raises(ValueError, match="escapes"):
         safe_destination(root, zipfile.ZipInfo("out/file.jpg"))
+
+
+def test_offline_archive_uses_the_publisher_checksum(tmp_path):
+    from hashlib import sha256
+    from scripts.download_dataset import archive_reader
+
+    data = make_archive()
+    path = tmp_path / "source.zip"
+    path.write_bytes(data)
+    spec = {"archive_size": len(data), "publisher_archive_sha256": sha256(data).hexdigest()}
+    with archive_reader(spec, path) as stream, zipfile.ZipFile(stream) as archive:
+        assert archive.namelist() == ["Banana/example.txt"]
+    path.write_bytes(b"x" * len(data))
+    with pytest.raises(ValueError, match="checksum"):
+        archive_reader(spec, path)

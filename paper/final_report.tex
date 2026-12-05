@@ -1,0 +1,29 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,graphicx,booktabs,url}
+\usepackage[hidelinks]{hyperref}
+\title{FreshView: Multiview Assessment of Visible Condition in Nine Fruits and Vegetables}
+\author{\IEEEauthorblockN{Sai Woon Tip and Alan Torres}
+\IEEEauthorblockA{University of Dayton\\CPS 480 Artificial Intelligence, Fall 2026}}
+\begin{document}
+\maketitle
+\begin{abstract}
+A single photograph can hide a damaged surface, but a second photograph can also introduce a poor crop or change a classifier's answer. FreshView lets a user photograph one produce item from up to three angles, inspect the extracted object, and receive a visible-condition decision or a request for another view. A fine-tuned ConvNeXt V2 Atto estimates joint food and condition scores for nine foods. Instance segmentation and foreground extraction support detection in ordinary photographs and in selected exposures from multispectral apple strips. Across 582 held-out single photographs, the deployed GPU pipeline returned 516 correct food-and-condition labels, 15 wrong labels, seven uncertain results and 44 retakes. Seven of 21 source-labeled spoiled oranges received a fresh label. In a separate descriptive comparison on 19 ordered banana sessions, the first view yielded three false-fresh labels. Three-view fusion with abstention yielded one, while withholding a condition on five sessions. These observations identify a trade-off between errors and coverage. Independent same-item collections are needed to estimate how well that trade-off transfers to other foods and settings.
+\end{abstract}
+\begin{IEEEkeywords}produce inspection, instance segmentation, selective classification, multiview fusion\end{IEEEkeywords}
+\section{Introduction}
+A shopper can turn over an apple to inspect a bruise. A photograph of its clean side contains little evidence about the hidden surface. Asking for another view seems a natural extension of an image classifier, yet it changes the task: the system must identify the same type of food in each image, isolate it, and decide how much disagreement it can tolerate. A second, poorly illuminated view may reduce confidence even when the first view was easy to interpret. Reporting accuracy only for items that survive all of these steps conceals the cost of asking for additional views.
+
+We investigate whether pooling up to three views reduces confident errors in visible-condition assessment. Our implementation combines a detector trained on everyday objects with a food-specific classifier, exposes each crop to the user, and records when the system withholds a decision. We evaluate two questions at different scales. A nine-food benchmark measures the whole application on one photograph per trial. A smaller banana experiment compares three policies on identical ordered sessions. We also trace one discordant apple through the pipeline to explain the decision a user sees. The condition labels refer to external appearance. Microbial contamination, internal condition and remaining shelf life require different measurements.
+\input{sections/related}
+\input{sections/methods}
+\input{sections/findings}
+\section{Conclusion}
+Across the nine foods, FreshView returned a correct identity and visible-condition label for 88.7\% of submitted test photographs. Its most consequential weakness was assigning a fresh label to produce the source marked spoiled. The orange result matters even though the application often displayed an accurate-looking crop: recognizing the object is only the first part of the decision. Training a new detector alone would leave the illustrated orange error unresolved.
+
+The paired observations support offering an uncertain outcome to users. They also show the cost of requiring every view to pass. On the same 19 sessions, the three-view selective policy issued five fewer labels and made two fewer errors than the first-view policy. One practical next experiment would photograph each of a new set of independently identified items from prescribed angles on several cameras. Annotators could mark visible defects on each view and give a separate item-level label. A development set of whole items could then select thresholds for an explicit false-fresh cost. Locking those thresholds before testing new items would make it possible to compare errors, coverage, requests for more photos and outcomes for each food on equal terms.
+
+\section*{Contributions}
+Sai Woon Tip developed the data and model workflow, including acquisition, grouped partitions, recognition, segmentation, single-view training and evaluation. Alan Torres developed the apple manifest, capture-day checks, background-removal exploration, mean fusion, disagreement rules, tests and initial application adapter. The integrated application connects the per-view evidence to those rules and exposes the resulting decision in both the browser and command-line demo.
+\bibliographystyle{IEEEtran}
+\bibliography{dataset_references}
+\end{document}

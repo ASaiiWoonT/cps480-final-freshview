@@ -57,8 +57,9 @@ class RangeReader(io.RawIOBase):
             with self.session.get(self.url, headers={"Range": f"bytes={start}-{stop - 1}",
                                                     "Accept-Encoding": "identity"},
                                   stream=True, timeout=(15, 60)) as response:
-                response.raise_for_status()
-                if response.status_code != 206 or response.headers.get("Content-Range") != expected_range:
+                if response.status_code != 206:
+                    raise ValueError(f"Publisher returned HTTP {response.status_code} for a byte range (expected 206)")
+                if response.headers.get("Content-Range") != expected_range:
                     raise ValueError("Server did not honor the requested byte range; refusing full download")
                 chunks, received = [], 0
                 for chunk in response.iter_content(1024 * 1024):

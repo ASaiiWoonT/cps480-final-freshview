@@ -1,4 +1,6 @@
 """Combine the model-backed views of one produce item."""
+import logging
+
 from src.images import read_image
 from src.config import load_config
 from src.multiview import ViewPrediction, fuse_predictions
@@ -42,11 +44,23 @@ def combine_results(names, results):
             "fused": fused, "assessment": decision}
 
 
+def assess_view(image, models):
+    """Keep other views available if inference fails for one photo."""
+    detector, classifier = models
+    try:
+        return analyze_image(image, detector=detector, classifier=classifier)
+    except Exception:
+        logging.exception("Failed to assess a FreshView photo")
+        return {"status": "processing_failed", "error": "Processing failed for this view. Please retry.",
+                "condition_probabilities": None}
+
+
 def run_multiview_pipeline(uploaded_files, *, models=None):
     """File-like uploads, as in Streamlit. Pass preloaded models for repeated calls."""
     if not 1 <= len(uploaded_files) <= 3:
         return _count_error(len(uploaded_files))
-    detector, classifier = models if models is not None else load_models()
+    if models is None:
+        models = load_models()
     results = []
     for upload in uploaded_files:
         try:
@@ -54,5 +68,5 @@ def run_multiview_pipeline(uploaded_files, *, models=None):
         except ValueError as error:
             results.append({"status": "invalid_image", "error": str(error), "condition_probabilities": None})
         else:
-            results.append(analyze_image(image, detector=detector, classifier=classifier))
+            results.append(assess_view(image, models))
     return combine_results([f.name for f in uploaded_files], results)

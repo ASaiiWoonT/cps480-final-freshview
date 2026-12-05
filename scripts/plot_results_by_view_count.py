@@ -1,40 +1,43 @@
-"""
-Reads results/day8/system_comparison.csv (written automatically by evaluate_systems.py's
-export_csv() step — this file already exists from Day 8, no placeholder left).
-
-Because System A is 1 view and Systems B/C are "2-3" views (small, mixed-size groups),
-this plots a bar chart grouped by system rather than a line chart by exact view count,
-which would be misleading given only 2 real multiview groups exist.
-"""
+"""Render the outcomes of each decision policy on the same set of TR-6 captures."""
+import argparse
 import csv
-import matplotlib.pyplot as plt
 from pathlib import Path
+import sys
 
-RESULTS = Path("results/day8/system_comparison.csv")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from matplotlib.figure import Figure
+from src.config import ROOT
+
 
 def main():
-    if not RESULTS.exists():
-        print(f"Missing {RESULTS}. Run scripts/evaluate_systems.py first.")
-        return
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", type=Path, default=ROOT / "results/multiview/system_comparison.csv")
+    parser.add_argument("--output", type=Path, default=ROOT / "paper/figures/session_outcomes.pdf")
+    args = parser.parse_args()
+    with args.input.open(newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    if not rows:
+        parser.error("The comparison table is empty")
+    fig = Figure(figsize=(5.2, 2.3), layout="constrained")
+    ax = fig.subplots()
+    labels = [f"{r['system']} · {r['views']} view" + ("s" if r["views"] != "1" else "") for r in rows]
+    starts = [0] * len(rows)
+    for key, color in (("correct", "#286354"), ("wrong", "#a64632"), ("uncertain", "#eed294"), ("retake", "#ccd5da")):
+        counts = [int(r[key]) for r in rows]
+        bars = ax.barh(labels, counts, left=starts, color=color, height=0.72, label=key.capitalize())
+        ax.bar_label(bars, labels=[str(n) if n else "" for n in counts], label_type="center",
+                     color="white" if key in {"correct", "wrong"} else "black", fontsize=9)
+        starts = [left + width for left, width in zip(starts, counts)]
+    ax.invert_yaxis()
+    ax.set_xlim(0, max(starts))
+    ax.set_xticks([])
+    ax.tick_params(axis="y", length=0)
+    ax.spines[:].set_visible(False)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.46, 1), ncol=4, frameon=False,
+              handlelength=1, columnspacing=1, fontsize=9)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(args.output)
 
-    rows = list(csv.DictReader(open(RESULTS, encoding="utf-8")))
-    systems = [r["system"] for r in rows]
-    accuracy = [float(r["accuracy"]) for r in rows]
-    n_items = [r["n_items"] for r in rows]
-
-    fig, ax = plt.subplots()
-    bars = ax.bar(systems, accuracy, color=["#4C72B0", "#DD8452", "#55A868"])
-    for bar, n in zip(bars, n_items):
-        ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.02,
-                 f"n={n}", ha="center", fontsize=9)
-    ax.set_ylabel("Accuracy")
-    ax.set_ylim(0, 1.15)
-    ax.set_title("System comparison (sample sizes shown — see Limitations)")
-    plt.xticks(rotation=15)
-    fig.tight_layout()
-    Path("paper/figures").mkdir(parents=True, exist_ok=True)
-    fig.savefig("paper/figures/accuracy_by_system.png", dpi=200)
-    print("Saved paper/figures/accuracy_by_system.png")
 
 if __name__ == "__main__":
     main()

@@ -13,11 +13,24 @@ from src.config import ROOT
 from src.dataset_download import RangeReader, extract_member
 
 
-def download(source_name, list_only=False):
+def archive_reader(spec, archive_path):
+    if archive_path is None:
+        return RangeReader(spec["archive_url"], spec["archive_size"])
+    if archive_path.stat().st_size != spec["archive_size"]:
+        raise ValueError("Local ZIP size differs from the published dataset version")
+    algorithm = "sha256" if "publisher_archive_sha256" in spec else "md5"
+    with archive_path.open("rb") as stream:
+        digest = hashlib.file_digest(stream, algorithm).hexdigest()
+    if digest != spec[f"publisher_archive_{algorithm}"]:
+        raise ValueError("Local ZIP checksum differs from the published dataset version")
+    return archive_path.open("rb")
+
+
+def download(source_name, list_only=False, archive_path=None):
     config = yaml.safe_load((ROOT / "configs/datasets.yaml").read_text())
     spec = config["sources"][source_name]
     destination = ROOT / spec["root"]
-    with RangeReader(spec["archive_url"], spec["archive_size"]) as reader, zipfile.ZipFile(reader) as archive:
+    with archive_reader(spec, archive_path) as reader, zipfile.ZipFile(reader) as archive:
         selected = []
         counts = {folder: 0 for folder in spec["labels"]}
         names = set()
@@ -54,14 +67,15 @@ def download(source_name, list_only=False):
         receipt = {"source": source_name, "version": spec["version"], "doi": spec["doi"],
                    "source_url": spec["source_url"], "license": spec["license"],
                    "archive_url": spec["archive_url"], "archive_size": spec["archive_size"],
-                   "verification": "ZIP member CRC32 verified; local SHA256 recorded; full archive hash NOT verified (partial download)",
+                   "verification": ("ZIP member CRC32 verified; local SHA256 recorded; full archive hash NOT verified (partial download)"
+                                    if archive_path is None else "Publisher archive checksum and ZIP member CRC32 verified; local SHA256 recorded"),
                    "files": sorted(rows, key=lambda row: row["archive_member"])}
         output = ROOT / "data/manifests/downloads" / f"{source_name}.json"
         output.parent.mkdir(parents=True, exist_ok=True)
         temporary = output.with_suffix(".tmp")
         temporary.write_text(json.dumps(receipt, indent=2) + "\n")
         temporary.replace(output)
-        print(f"Receipt: {output.relative_to(ROOT)}; transferred {reader.transferred_bytes / 1e6:.1f} MB", flush=True)
+        print(f"Receipt: {output.relative_to(ROOT)}", flush=True)
 
 
 def main():
@@ -69,13 +83,16 @@ def main():
     sources = list(yaml.safe_load((ROOT / "configs/datasets.yaml").read_text())["sources"])
     parser.add_argument("source", choices=[*sources, "all"])
     parser.add_argument("--list-only", action="store_true", help="Validate archive inventory without downloading images")
+    parser.add_argument("--archive", type=Path, help="Read the publisher ZIP from disk for one source")
     args = parser.parse_args()
+    if args.archive is not None and args.source == "all":
+        parser.error("--archive requires one named source")
     for source in (sources if args.source == "all" else [args.source]):
-        download(source, args.list_only)
+        download(source, args.list_only, args.archive)
 
 
 if __name__ == "__main__":
     try:
         main()
     except Exception as error:
-        raise SystemExit(f"Download failed: {error}. Rerun to resume verified files.") from error
+        raise SystemExit(f"Download failed: {error}. Use --archive with the publisher ZIP for offline extraction, or retry the source.") from error

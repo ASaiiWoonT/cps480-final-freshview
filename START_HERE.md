@@ -1,78 +1,52 @@
-# FreshView group submission
+# FreshView experiments and submission
 
-**CPS480 · Sai Woon Tip and Alan Torres · December 1, 2026**
+**Sai Woon Tip and Alan Torres · CPS 480 · Fall 2026**
 
-FreshView accepts one to three photos of the same item. It identifies the produce, shows its extracted image, and estimates visible spoilage. The app supports apple, banana, bitter melon, cucumber, eggplant, orange, papaya, pineapple, and tomato. Results vary by food and camera setup.
+Read the [final report](paper/final_report.pdf) for the methods, comparisons, limitations and contributions. The [technical briefing](paper/technical_briefing.pdf) is the earlier project overview. The [recorded walkthrough](demo/walkthrough.mp4) and the [example outputs](demo/outputs) accompany the runnable app. Install Python dependencies using the [README](README.md).
 
-| Submission material | What it contains |
-| --- | --- |
-| [Provisional report](paper/provisional_report.pdf) | Methods, results for each food, limitations and named contributions |
-| [Walkthrough](demo/walkthrough.mp4) | Examples from the running app |
-| [Technical briefing](paper/technical_briefing.pdf) | Project scope, results and the multiview experiment |
-| [Training audit](results/mixed_produce/training_sources.csv) | Training counts by checkpoint, dataset, food and condition |
-| [Held-out results](results/mixed_produce/evaluation.json) | Correct decisions, errors, uncertainty and retakes per food |
-| [Individual predictions](results/mixed_produce/predictions.csv) | An auditable row for each of 582 held-out photos |
-| [Apple multiview example](demo/outputs/kinnaur.json) | Scores and exposure-panel coordinates for three orientations of one apple |
-| [TR-6 multiview results](results/day10/demo_sessions.csv) | One-, two- and three-view results for 19 banana sessions |
+## Reproduce the reported results
 
-## Results by food
-
-The full app was evaluated on 582 photos from held-out acquisition dates or sessions. A correct result requires both the food identity and the visible-condition decision to match the source labels. This development benchmark was rerun after correcting a detector handoff.
-
-| Food | Tested | Correct | Wrong | Uncertain | Retake |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Apple | 24 | 18 | 0 | 1 | 5 |
-| Banana | 100 | 85 | 4 | 1 | 10 |
-| Bitter melon | 66 | 61 | 3 | 1 | 1 |
-| Cucumber | 54 | 50 | 0 | 0 | 4 |
-| Eggplant | 45 | 44 | 0 | 0 | 1 |
-| Orange | 47 | 33 | 7 | 2 | 5 |
-| Papaya | 94 | 93 | 0 | 0 | 1 |
-| Pineapple | 71 | 70 | 0 | 1 | 0 |
-| Tomato | 81 | 62 | 1 | 1 | 17 |
-
-CPU and GPU agreed on 581 of 582 photos. For one fresh tomato the GPU detector reported several objects and the CPU run returned a correct condition. The CPU total was 517 correct. Seven of 21 spoiled oranges received a fresh label on both devices. [CPU comparison](results/mixed_produce/cpu_comparison.json)
-
-## Run the project
-
-Extract the ZIP. Open a terminal in its FreshView folder. On Linux, the following commands create a CPU environment. On Windows use `py -3.12 -m venv .venv` and `.\.venv\Scripts\Activate.ps1`. The [README](README.md) covers the NVIDIA installation.
-
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -r requirements.txt
-python demo/run_demo.py --device cpu
-python -m streamlit run app/streamlit_app.py
-```
-
-The default command runs three views of the same Kinnaur apple. For one view, run `python demo/run_demo.py --device cpu demo/examples/kinnaur/apple1_1.jpg`. This is the public image that returned `no_produce_detected` when treated as a single very wide photograph. Its nine exposure panels record one orientation. FreshView selects a natural-color panel before detection and records its position. The demo supplies three different orientations. The source assigns ripeness groups; this example checks the pipeline without assigning spoilage ground truth.
-
-In Streamlit, upload one to three files, click **Assess visible condition**, and read the final decision below the per-photo scores. Use **New assessment** before changing items. The folders in `demo/samples/` contain three same-session banana sets. For a vegetable demo, upload `demo/examples/spoiled_eggplant.jpg`. The [saved outputs](demo/outputs) include that example and the apple exposure-strip test. Scores describe visible appearance. Food safety and remaining shelf life require other evidence.
-
-## Reproduce the checks
-
-The extracted ZIP includes all model weights and every test photo. After installing dependencies, these checks work offline. Allow several minutes for the full CPU evaluation.
+The final course ZIP supplies all 582 held-out photos and the 57 ordered TR-6 photos. Extract it and open a terminal in its FreshView directory. The demo, tests and experiments below run offline after installing the dependencies. Git alone supplies the models, example photos, published outputs and manifests. The full image collections stay outside Git.
 
 ```bash
 python -m pytest -q
 python scripts/audit_training.py
 python scripts/validate_manifest_splits.py
-python scripts/evaluate_produce.py --device cpu --output results/smoke/produce
-python scripts/evaluate_holdout.py --device cpu --output results/smoke/banana_baseline
+python scripts/evaluate_produce.py --device cpu --output results/smoke/nine-food
+python scripts/evaluate_holdout.py --device cpu --output results/smoke/banana
+python scripts/check_fusion_demo.py --device cpu --output results/smoke/sessions.csv
+python scripts/evaluate_systems.py --input results/smoke/sessions.csv --output results/smoke/comparison.csv
+python scripts/plot_results_by_view_count.py --input results/smoke/comparison.csv --output results/smoke/comparison.pdf
 ```
 
-## Reproduce training
+The [per-photo GPU predictions](results/mixed_produce/predictions.csv) contain 516 correct, 15 wrong, 7 uncertain and 44 retakes. The [CPU comparison](results/mixed_produce/cpu_comparison.json) records one additional correct tomato. The [TR-6 session rows](results/day10/demo_sessions.csv) and [matched comparison](results/multiview/system_comparison.csv) include every session for all policies. On 19 sessions the first-view policy issued 16 correct and three wrong labels. The three-view selective policy issued 13 correct and one wrong label, with two uncertain and three retakes.
 
-The mixed-food checkpoint uses RGB photos from Sultana et al. and AgriFreshNET. The apple/orange specialist uses masked crops from the Sultana training partition. The frozen Day 6 model is the banana specialist. Each has a separate validation-based selection record. The image backbone starts from ImageNet weights and the detector starts from COCO segmentation weights. TR-6 banana sessions and Gaikwad's apple strips are demonstration data. Attribution and version details appear in [NOTICES.md](NOTICES.md).
+For the separate 16-crop check on unsupported foods, download [the COCO128 archive](https://github.com/ultralytics/assets/releases/download/v0.0.0/coco128.zip) and run `python scripts/check_open_set.py --archive "/path/to/coco128.zip" --device cuda`. The crop identities and [GPU outcomes](results/mixed_produce/out_of_scope.csv) are recorded for comparison.
+
+## Reproduce training from Git
+
+Use a separate working copy for training. These commands regenerate partitions, processed inputs, reports and checkpoints. Internet is required to acquire the training sources and the ImageNet backbone on a new machine. Training uses Sultana's fruits and AgriFreshNET. The TR-6 and Kinnaur sources are for demonstrations.
 
 ```bash
-python scripts/download_dataset.py all
+python scripts/download_dataset.py mendeley_banana
+python scripts/download_dataset.py mendeley_apple_orange
 python scripts/prepare_dataset.py
 python scripts/prepare_apple_orange.py --device cuda
 python scripts/prepare_agrifresh.py
+python scripts/train.py --device cuda
 python scripts/train_produce.py apple-orange --device cuda
 python scripts/train_produce.py mixed --device cuda
+python scripts/audit_training.py
 ```
 
-Training replaces the selected local checkpoint of the indicated model. Use a separate checkout when reproducing a training run. CPU training is available through `--device cpu`. The [banana baseline guide](docs/day5_day6.md) covers its original comparison. The [teammate guide](docs/team_member_2_onboarding.md) includes the Windows smoke test.
+CPU training is available with `--device cpu`. The released specialist crop manifest was prepared with CUDA. The training audit checks each model against its own recorded split and checkpoint. To reproduce all 19 TR-6 sessions from Git, use `python scripts/download_dataset.py tr6_banana`. When a publisher blocks range downloads, pass the original versioned ZIP as `--archive "/path/to/TR-6.zip"` on that same command. It verifies the publisher checksum before extracting. The final ZIP contains the demo-session inputs already.
+
+For Alan's optional apple inventory, place the publisher's Ripeness Grading.zip beneath the dataset folder under `data/multiview-apples/raw/`, run `python setup_dataset.py`, then `python scripts/build_multiview_manifest.py`. The published apple manifest contains 3,231 views with capture-day proxies. Files 1, 4 and 7 of the example apple are already in [the demo](demo/examples/kinnaur). [Dataset and license information](NOTICES.md)
+
+The optional background-removal experiment runs in a separate Python environment. Install `rembg[cpu]==2.0.67` there, then run `python src/preprocessing/background_removal.py demo/examples/spoiled_eggplant.jpg eggplant-cutout.png`. Its first run downloads the U²-Net weights. The app uses YOLO and GrabCut for extraction.
+
+## Build the paper and packages
+
+The [editable paper](paper/final_report.tex) uses IEEEtran and BibTeX. From the paper directory, run `tectonic final_report.tex`, or use pdfLaTeX, BibTeX and two more pdfLaTeX passes on the same document. The [paper sources](paper/sections) and [figures](paper/figures) travel with the bibliography. For Overleaf, import the generated FreshView_Overleaf.zip as a new project. Its entry file is main.tex.
+
+From a Git checkout with the held-out images and TR-6 inputs prepared, run `python scripts/package_submission.py`. It writes the final course ZIP and the editable Overleaf ZIP under `submission/`. The course ZIP also includes the Overleaf ZIP under paper/, checksums and the images required to rerun the reported inference studies. Rebuild after staging any new release files so the package inventory includes them. [Verification record](docs/final_verification.md)
